@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Navigator Plus+</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#00497a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#fff;--pnl:#f3f3f3;--hdr:#e3e3e3;--line:#c6c6c6;--ink:#222;--mut:#666;--acc:#0079c1;--accs:#d3e7f5;--on:#fff;--ttl:#00497a;--none:#d4d4d4;--draft:#ffaa00;--done:#70a800;--mapbg:#fff;--stk:#6e6e6e;--sf:rgba(0,229,255,.42);--sl:#00a0cc;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#262626;--pnl:#323232;--hdr:#3e3e3e;--line:#505050;--ink:#e8e8e8;--mut:#a8a8a8;--acc:#4aa8e0;--accs:#1f4a66;--on:#06121b;--none:#6a6a6a;--mapbg:#1b2024;--stk:#9aa5ae;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#262626;--pnl:#323232;--hdr:#3e3e3e;--line:#505050;--ink:#e8e8e8;--mut:#a8a8a8;--acc:#4aa8e0;--accs:#1f4a66;--on:#06121b;--none:#6a6a6a;--mapbg:#1b2024;--stk:#9aa5ae;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.35 "Segoe UI","Open Sans",system-ui,-apple-system,Roboto,sans-serif}
+#app{max-width:560px;margin:0 auto;height:100%;display:flex;flex-direction:column;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.ttl{background:var(--ttl);color:#fff;padding:7px 12px;display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.ttl span:last-child{opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;background:var(--pnl);border-bottom:1px solid var(--line)}
+.tabs button{height:40px;padding:0 18px;border:0;background:none;color:var(--ink);font:inherit}
+.tabs .on{color:var(--acc);font-weight:600;box-shadow:inset 0 -3px 0 var(--acc)}
+.ribbon{display:flex;overflow-x:auto;background:var(--pnl);border-bottom:1px solid var(--line)}
+.grp{flex:none;border-right:1px solid var(--line);padding:4px 6px 2px}
+.gb{display:flex;gap:2px}
+.gl{font-size:11px;color:var(--mut);text-align:center;padding-top:2px}
+.rb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:58px;height:60px;padding:2px 4px;border:1px solid transparent;background:none;color:var(--ink);font:inherit;font-size:11px}
+.rb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rb.on{background:var(--accs);border-color:var(--acc)}
+.rb[disabled]{opacity:.38}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.work{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.mapbox{flex:1;min-height:0;position:relative}
+#map{display:block;width:100%;height:100%;background:var(--mapbg);touch-action:manipulation}
+.grid{fill:none;stroke:var(--line);stroke-width:.5px;vector-effect:non-scaling-stroke;opacity:.7}
+.par{stroke:var(--stk);stroke-width:1px;vector-effect:non-scaling-stroke}
+.par.s-none{fill:var(--none)}.par.s-draft{fill:var(--draft)}.par.s-done{fill:var(--done)}
+.selp{fill:var(--sf);stroke:var(--sl);stroke-width:2.5px;vector-effect:non-scaling-stroke;pointer-events:none}
+#map text{fill:var(--ink);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--mapbg);stroke-width:.25em;stroke-linejoin:round}
+.acc{fill:rgba(0,121,193,.2)}.me{fill:#0079c1;stroke:#fff;stroke-width:.6;stroke-linejoin:round}.cone{fill:rgba(0,121,193,.3)}
+.sbar{position:absolute;left:10px;top:12px;height:7px;border:2px solid var(--ink);border-top:0;min-width:10px}
+.sbar::after{content:attr(data-l);position:absolute;top:9px;left:0;font-size:11px;white-space:nowrap;color:var(--ink)}
+.na{position:absolute;right:10px;top:10px;width:26px;height:34px}
+.gps{position:absolute;left:10px;top:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:6px 9px;font-size:12px;max-width:70%;z-index:4;box-shadow:0 1px 4px rgba(0,0,0,.3)}.pop{position:absolute;left:8px;right:8px;bottom:8px;max-width:340px;background:var(--bg);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:5}
+.ph{display:flex;justify-content:space-between;align-items:center;background:var(--hdr);padding:0 0 0 10px;font-weight:600;border-bottom:1px solid var(--line)}
+.x{width:40px;height:40px;border:0;background:none;color:inherit;font-size:16px}
+.here{padding:6px 10px;background:var(--accs);border-bottom:1px solid var(--line);font-size:13px}
+.pr{display:grid;grid-template-columns:38% 62%;font-size:13px}
+.pr>div{padding:6px 10px;border-bottom:1px solid var(--line)}
+.pr>div:nth-child(odd){color:var(--mut);background:var(--pnl)}
+.pf{display:flex}
+.pf button{flex:1;height:42px;border:0;border-right:1px solid var(--line);background:none;color:var(--acc);font:inherit;font-weight:600}
+.sw{display:inline-block;width:14px;height:14px;border:1px solid var(--stk);margin-right:6px;vertical-align:-3px}
+.sw.s-none{background:var(--none)}.sw.s-draft{background:var(--draft)}.sw.s-done{background:var(--done)}
+.tp{height:42%;display:flex;flex-direction:column;border-top:2px solid var(--acc);background:var(--bg)}
+.th{display:flex;align-items:center;gap:10px;background:var(--hdr);padding-left:10px;border-bottom:1px solid var(--line)}
+.th b{flex:1}.th label{display:flex;align-items:center;gap:6px;font-size:13px}
+.th select{width:auto;min-height:32px;padding:3px}
+.tb{flex:1;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:0;background:var(--hdr);text-align:left;padding:6px 8px;border:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border:1px solid var(--line);white-space:nowrap}
+tr.sel td{background:var(--sf)}
+.tf{padding:5px 10px;font-size:12px;color:var(--mut);background:var(--pnl);border-top:1px solid var(--line)}
+.cpn{position:absolute;left:0;top:0;bottom:0;width:86%;max-width:330px;z-index:25;background:var(--bg);border-right:1px solid var(--line);box-shadow:2px 0 8px rgba(0,0,0,.35);display:flex;flex-direction:column}
+.ft{background:var(--ttl);color:#fff;display:flex;justify-content:space-between;align-items:center;padding-left:12px}
+.cb{flex:1;overflow:auto}
+.tr0{background:var(--hdr);padding:7px 12px;font-weight:600}
+.tr1{padding:8px 12px}
+.lg2{padding:5px 12px 5px 40px;font-size:13px}
+.mut{color:var(--mut)}
+.fo{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}
+.fbar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--pnl);border-bottom:1px solid var(--line)}
+.fbar span{margin-left:auto}
+.tbtn{height:38px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.tbtn.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+.fb{flex:1;overflow:auto;padding:10px}
+details{border:1px solid var(--line);margin-bottom:8px}
+summary{background:var(--hdr);padding:10px 12px;font-weight:600;list-style:none;min-height:44px;display:flex;align-items:center;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"\25B8";margin-right:8px}
+details[open] summary::before{content:"\25BE"}
+.in{padding:10px 12px 4px}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink);font:inherit;min-height:42px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:0}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:10px}
+label input,label select,label textarea{margin-top:3px}
+.ck{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:14px;margin-bottom:8px}
+.ck input{width:20px;height:20px;min-height:0;margin:0}
+.crop{display:grid;grid-template-columns:2fr 2fr 1fr;gap:6px;margin-bottom:6px}
+.crop input{margin:0}
+.seg{display:flex;margin-bottom:10px}
+.seg button{flex:1;height:38px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.seg .on{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.sb{display:flex;justify-content:space-between;gap:10px;padding:5px 10px;background:var(--pnl);border-top:1px solid var(--line);font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden}
+.mini{display:inline-block;width:44px;height:8px;border:1px solid var(--line);background:var(--bg);vertical-align:-1px;margin-left:4px}
+.mini b{display:block;height:100%;background:var(--done)}
+#toast{position:fixed;left:50%;bottom:64px;transform:translate(-50%,16px);background:#222;color:#fff;padding:9px 14px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;max-width:90%;text-align:center;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="ttl"><b>Navigator Plus+</b></div>
+<div id="rb"></div>
+<div class="work" id="work"></div>
+<div class="sb"><span id="sc"></span><span id="sx"></span><span id="sp"></span></div>
+<div id="toast"></div>
+</div>
+<script>
+const poly=[[[5,5],[30,4],[33,30],[8,33]],[[30,4],[58,6],[60,32],[33,30]],[[58,6],[92,8],[90,34],[60,32]],[[8,33],[33,30],[36,60],[10,63]],[[33,30],[60,32],[62,62],[36,60]],[[60,32],[90,34],[94,64],[62,62]],[[10,63],[36,60],[40,92],[12,95]],[[36,60],[62,62],[64,94],[40,92]],[[62,62],[94,64],[92,96],[64,94]]];
+const ST={none:"Not started",draft:"Draft",done:"Completed"};
+const O={roof:["GCI","Tiles","Thatch","Other"],wall:["Mud & wattle","Burnt brick","Timber","Other"],floors:["Rammed earth","Cement screed","Other"],cond:["Good","Fair","Poor"],tenure:["Customary","Mailo","Freehold","Leasehold"]};
+const IC={gps:'<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',locate:'<circle cx="12" cy="12" r="4"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',explore:'<path d="M5 3l14 7-6 2-2 7z"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',zoom:'<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',clear:'<path d="M5 5l14 14M19 5L5 19"/>',layers:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',table:'<rect x="3" y="5" width="18" height="14"/><path d="M3 10h18M9 5v14"/>',form:'<rect x="5" y="3" width="14" height="18"/><path d="M8 8h8M8 12h8M8 16h5"/>',check:'<path d="M4 12l5 5L20 6"/>',plus:'<path d="M12 4v16M4 12h16"/>',exp:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',reset:'<path d="M4 12a8 8 0 1 0 3-6M4 4v5h5"/>'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const g=(o,p)=>p.split(".").reduce((a,k)=>a==null?a:a[k],o);
+const setp=(o,p,v)=>{const k=p.split("."),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
+const blank=i=>({id:"P-"+String(i+1).padStart(3,"0"),status:"none",serial:"",owner:"",phone:"",village:"Demo Village",subcounty:"",parish:"",plot:"",tenure:"",interest:"",crops:[{name:"",desc:"",qty:""}],bld:[0,1,2].map(()=>({type:"",roof:"",wall:"",windows:"",door:"",floors:"",accom:"",cond:"",area:""})),oth:{fences:"",graves:"",tanks:"",others:""},svc:{electricity:false,telephone:false,water:false,well:false},desc:"",signed:false});
+let D=null;
+try{D=JSON.parse(localStorage.getItem("pvc-proto2"))}catch(e){}
+if(!D||D.length!==poly.length){D=poly.map((_,i)=>blank(i));D[1].status="done";D[1].owner="Demo owner A";D[1].serial="0948";D[1].signed=true;D[4].status="draft";D[4].owner="Demo owner B"}
+let tab="map",tool="locate",tbl=false,cp=false,fm=null,lastFm=null,sel=null,pos=null,hd=0,cur=null,pop=false,vb=[-2,-2,104,104],flt="all",bt=0,lbl=true,vis=true,wb=false,gpsOn=false,gpsMsg="",gps=null,ll0=null,cmp=null,gw=null,mv=false,lastR=0,tt;
+const sv=()=>{try{localStorage.setItem("pvc-proto2",JSON.stringify(D))}catch(e){}};
+const area=i=>{const p=poly[i];let a=0;for(let k=0;k<p.length;k++){const[x1,y1]=p[k],[x2,y2]=p[(k+1)%p.length];a+=x1*y2-x2*y1}return Math.abs(a/2)*1.44};
+const areaTxt=i=>{const a=area(i);return Math.round(a).toLocaleString()+" m\u00b2 ("+(a/10000).toFixed(2)+" ha)"};
+const pip=(pt,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>pt[1])!==(yj>pt[1])&&pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi)c=!c}return c};
+const WB=()=>wb?' style="--mapbg:#fff;--stk:#6e6e6e;--ink:#222;--line:#c6c6c6"':"";const sw=s=>`<i class="sw s-${s}"></i>`;
+function toast(m){const t=$("toast");t.textContent=m;t.className="on";clearTimeout(tt);tt=setTimeout(()=>t.className="",2200)}
+function zoomTo(i){if(i==null)return;const p=poly[i],xs=p.map(a=>a[0]),ys=p.map(a=>a[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,pd=Math.max(w,h)*.45;vb=[x0-pd,y0-pd,w+2*pd,h+2*pd]}
+function finish(i){const d=D[i];if(!d.serial||!d.owner){toast("Enter the paper form number and owner in the form first");return false}d.status="done";sv();toast(d.id+" marked complete");return true}
+function ribbon(){
+ const B=(a,l,ic,o)=>{o=o||{};return `<button class="rb${o.on?" on":""}" data-a="${a}"${o.dis?" disabled":""} data-m="${o.m||""}"><svg viewBox="0 0 24 24">${IC[ic]}</svg>${l}</button>`};
+ const G=(l,b)=>`<div class="grp"><div class="gb">${b}</div><div class="gl">${l}</div></div>`;
+ const ns=sel==null;
+ const m={
+  map:G("Navigate",B("tool_locate","Locate","locate",{on:tool==="locate"})+B("tool_explore","Explore","explore",{on:tool==="explore"})+B("gps","My GPS","gps",{on:gpsOn})+B("full","Full extent","full")+B("zoomsel","Zoom to","zoom",{dis:ns}))+G("Selection",B("clear","Clear","clear",{dis:ns}))+G("Valuation forms",B("form","Open form","form",{dis:ns})+B("complete","Complete","check",{dis:ns}))+G("Panes",B("cp","Contents","layers",{on:cp})+B("tbl","Table","table",{on:tbl})),
+  edit:G("Forms",B("form","Open form","form",{dis:ns})+B("complete","Complete","check",{dis:ns})),
+  proj:G("Data",B("msg","Add layer","plus",{m:"Import a shapefile, GeoPackage or DXF (not in the prototype)"})+B("msg","Export forms","exp",{m:"Export forms to Excel or CSV (not in the prototype)"}))+G("Project",B("reset","Reset demo","reset"))
+ };
+ return `<div class="tabs">${[["map","Map"],["edit","Edit"],["proj","Project"]].map(([k,l])=>`<button class="${tab===k?"on":""}" data-a="tab" data-v="${k}">${l}</button>`).join("")}</div><div class="ribbon" id="rbb">${m[tab]}</div>`;
+}
+const F=(p,l,t,o)=>{const v=g(D[fm],p);const val=v==null?"":v;return `<label>${l}${o?`<select data-p="${p}"><option value=""></option>${o.map(x=>`<option${x===val?" selected":""}>${esc(x)}</option>`).join("")}</select>`:`<input data-p="${p}" type="${t||"text"}" value="${esc(val)}">`}</label>`};
+const CK=(p,l)=>`<label class="ck"><input type="checkbox" data-p="${p}"${g(D[fm],p)?" checked":""}>${l}</label>`;
+function formHtml(){
+ const d=D[fm],b=bt;
+ return `<div class="fo"><div class="ft"><b>Edit: Parcels \u2013 ${d.id}</b><button class="x" data-a="fclose" aria-label="Close">\u2715</button></div>
+ <div class="fbar"><button class="tbtn" data-a="save">Save draft</button><button class="tbtn pri" data-a="done">Mark complete</button><span>${sw(d.status)}${ST[d.status]}</span></div>
+ <div class="fb" id="fb"><details open><summary>Parcel and owner</summary><div class="in"><label>Measured area<input value="${areaTxt(fm)}" readonly></label>${F("serial","Paper form number (printed in the book)")}${F("owner","Name of land owner")}${F("phone","Mobile contact","tel")}${F("village","Village / LC1")}${F("subcounty","Sub-county")}${F("parish","Parish")}${F("plot","Plot no.")}${F("tenure","Land tenure",0,O.tenure)}${F("interest","Land interest")}</div></details>
+ <details><summary>Crops and trees</summary><div class="in">${d.crops.map((c,i)=>`<div class="crop"><input data-p="crops.${i}.name" placeholder="Crop / tree" value="${esc(c.name)}"><input data-p="crops.${i}.desc" placeholder="Description" value="${esc(c.desc)}"><input data-p="crops.${i}.qty" placeholder="Qty" value="${esc(c.qty)}"></div>`).join("")}<button class="tbtn" data-a="addcrop" style="margin:4px 0 10px">Add row</button></div></details>
+ <details><summary>Buildings</summary><div class="in"><div class="seg">${[0,1,2].map(i=>`<button class="${b===i?"on":""}" data-a="bt" data-i="${i}">Building ${i+1}</button>`).join("")}</div>${F("bld."+b+".type","Type")}${F("bld."+b+".roof","Roof",0,O.roof)}${F("bld."+b+".wall","Wall",0,O.wall)}${F("bld."+b+".windows","Windows")}${F("bld."+b+".door","Door")}${F("bld."+b+".floors","Floors",0,O.floors)}${F("bld."+b+".accom","Accommodation")}${F("bld."+b+".cond","Condition",0,O.cond)}${F("bld."+b+".area","Area (m\u00b2)","number")}</div></details>
+ <details><summary>Other improvements and services</summary><div class="in">${F("oth.fences","Fences")}${F("oth.graves","Graves")}${F("oth.tanks","Tanks")}${F("oth.others","Others")}${CK("svc.electricity","Electricity")}${CK("svc.telephone","Telephone")}${CK("svc.water","Piped water")}${CK("svc.well","Public well")}</div></details>
+ <details><summary>Description, photos and sketch</summary><div class="in"><label>Brief description of improvements<textarea data-p="desc" rows="3">${esc(d.desc)}</textarea></label><div style="display:flex;gap:8px;margin-bottom:12px"><button class="tbtn" data-a="msg" data-m="Camera attachment (not in the prototype)">Add photo</button><button class="tbtn" data-a="msg" data-m="Sketch pad (not in the prototype)">Draw sketch</button></div>${CK("signed","Signed on paper in the book")}</div></details></div></div>`;
+}
+function mapHtml(){
+ const k=vb[2]/100,c=sel!=null?D[sel]:null,pts=p=>p.map(x=>x.join(",")).join(" ");
+ let gr="";for(let i=-10;i<=110;i+=10)gr+=`M${i} -10V110M-10 ${i}H110`;
+ const cen=p=>[p.reduce((a,b)=>a+b[0],0)/p.length,p.reduce((a,b)=>a+b[1],0)/p.length];
+ const svg=`<svg id="map"${WB()} viewBox="${vb.join(" ")}" role="img" aria-label="Parcel map"><path class="grid" d="${gr}"/>`+
+  (vis?poly.map((p,i)=>`<polygon class="par s-${D[i].status}" points="${pts(p)}"/>`).join(""):"")+
+  (vis&&sel!=null?`<polygon class="selp" points="${pts(poly[sel])}"/>`:"")+
+  (vis&&lbl?`<g style="font-size:${3.4*k}px">`+poly.map((p,i)=>{const q=cen(p);return `<text x="${q[0]}" y="${q[1]+1.2*k}">${D[i].id.slice(2)}</text>`}).join("")+`</g>`:"")+
+  (pos?`<g transform="translate(${pos[0]} ${pos[1]}) rotate(${hd}) scale(${k})"><circle class="acc" r="4"/><path class="cone" d="M0 0L-4.2 -7.5A8.6 8.6 0 0 1 4.2 -7.5Z"/><path class="me" d="M0 -3.4L2.4 2.2L0 .9L-2.4 2.2Z"/></g>`:"")+`</svg>`;
+ const here=c&&pos&&pip(pos,poly[sel]);const gpsBox=gpsMsg||(gpsOn&&gps)?`<div class="gps">${gpsMsg||("Lat "+gps.la.toFixed(6)+"<br>Lon "+gps.lo.toFixed(6)+"<br>\u00b1"+Math.round(gps.ac)+" m \u00b7 "+(cmp!=null?"compass "+cmp+"\u00b0":"no compass data"))}</div>`:"";
+ const pr=(a,b)=>`<div>${a}</div><div>${b}</div>`;
+ const popup=c&&pop?`<div class="pop"><div class="ph"><span>Parcels \u2013 ${c.id}</span><button class="x" data-a="pclose" aria-label="Close">\u2715</button></div>${here?`<div class="here">GPS position is inside this parcel</div>`:""}<div class="pr">${pr("Status",sw(c.status)+ST[c.status])}${pr("Area",areaTxt(sel))}${pr("Owner",esc(c.owner)||"\u2014")}${pr("Form no.",esc(c.serial)||"\u2014")}</div><div class="pf"><button data-a="form">${c.status==="none"?"Start form":"Edit form"}</button><button data-a="zoomsel">Zoom to</button></div></div>`:"";
+ return `<div class="mapbox">${svg}<div class="sbar" id="sbar"${WB()}></div><svg class="na"${WB()} viewBox="0 0 24 32"><path d="M12 1l7 19-7-5-7 5z" fill="var(--ink)"/><text x="12" y="31" text-anchor="middle" font-size="9" fill="var(--ink)">N</text></svg>${gpsBox}${popup}</div>`;
+}
+function tblHtml(){
+ const r=D.map((d,i)=>[d,i]).filter(([d])=>flt==="all"||d.status===flt);
+ return `<div class="tp"><div class="th"><b>Parcels</b><label>Show <select id="flt">${[["all","All"],["none","Not started"],["draft","Draft"],["done","Completed"]].map(([v,l])=>`<option value="${v}"${flt===v?" selected":""}>${l}</option>`).join("")}</select></label><button class="x" data-a="tbl" aria-label="Close table">\u2715</button></div><div class="tb" id="tb"><table><thead><tr><th>OID</th><th>Parcel ID</th><th>Status</th><th>Owner</th><th>Form no.</th><th>Area (m\u00b2)</th></tr></thead><tbody>${r.map(([d,i])=>`<tr class="${i===sel?"sel":""}" data-a="row" data-i="${i}"><td>${i+1}</td><td>${d.id}</td><td>${sw(d.status)}${ST[d.status]}</td><td>${esc(d.owner)}</td><td>${esc(d.serial)}</td><td>${Math.round(area(i))}</td></tr>`).join("")}</tbody></table></div><div class="tf">${sel==null?0:1} of ${D.length} selected</div></div>`;
+}
+function cpHtml(){
+ const n=s=>D.filter(d=>d.status===s).length;
+ return `<div class="cpn"><div class="ft"><b>Contents</b><button class="x" data-a="cp" aria-label="Close">\u2715</button></div><div class="cb"><div class="tr0">Map</div><div class="tr1"><label class="ck" style="margin:0"><input type="checkbox" data-t="vis"${vis?" checked":""}><b>Parcels</b></label></div>${["none","draft","done"].map(s=>`<div class="lg2">${sw(s)}${ST[s]} <span class="mut">(${n(s)})</span></div>`).join("")}<div class="tr1"><label class="ck" style="margin:0"><input type="checkbox" data-t="lbl"${lbl?" checked":""}>Parcel labels</label></div><div class="tr1"><label class="ck" style="margin:0"><input type="checkbox" data-t="wb"${wb?" checked":""}>White map background</label></div><div class="tr0">Standalone Tables</div><div class="tr1">Valuation forms <span class="mut">(${D.filter(d=>d.status!=="none").length} records)</span></div></div></div>`;
+}
+function upd(){
+ const n=D.filter(d=>d.status==="done").length;
+ $("sp").innerHTML=n+" of "+D.length+" completed<i class=\"mini\"><b style=\"width:"+(100*n/D.length)+"%\"></b></i>";
+ $("sx").textContent=cur?"E "+(183400+cur[0]*1.2).toFixed(1)+"  N "+(9867900-cur[1]*1.2).toFixed(1)+(pos?"  Hdg "+((hd+360)%360)+"\u00b0":""):"";
+ const s=$("map");if(!s)return;const r=s.getBoundingClientRect(),ppu=Math.min(r.width/vb[2],r.height/vb[3]);
+ if(!ppu||!isFinite(ppu))return;
+ const mpp=1.2/ppu;$("sc").textContent="1:"+(Math.round(mpp*3779.5/100)*100).toLocaleString();
+ const raw=mpp*90,p10=Math.pow(10,Math.floor(Math.log10(raw))),nice=[1,2,5,10].map(x=>x*p10).filter(v=>v<=raw).pop(),el=$("sbar");
+ if(el){el.style.width=(nice/mpp)+"px";el.setAttribute("data-l",nice+" m")}
+}
+function render(){
+ const rbb=$("rbb"),rl=rbb?rbb.scrollLeft:0,tb=$("tb"),ts=tb?tb.scrollTop:0,fb=$("fb"),fs=fb&&lastFm===fm?fb.scrollTop:0;
+ lastFm=fm;
+ $("rb").innerHTML=ribbon();$("rbb").scrollLeft=rl;
+ $("work").innerHTML=mapHtml()+(tbl?tblHtml():"")+(cp?cpHtml():"")+(fm!=null?formHtml():"");
+ if($("tb"))$("tb").scrollTop=ts;if($("fb"))$("fb").scrollTop=fs;
+ const s=$("map");
+ s.addEventListener("click",ev=>{const pt=s.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const m=pt.matrixTransform(s.getScreenCTM().inverse()),p=[m.x,m.y];cur=p;if(tool==="locate"){if(pos){const dx=p[0]-pos[0],dy=p[1]-pos[1];if(Math.hypot(dx,dy)>1)hd=Math.round(Math.atan2(dx,-dy)*180/Math.PI)}pos=p}const k=poly.findIndex(x=>pip(p,x));sel=k<0?null:k;pop=k>=0;if(k<0)toast(tool==="locate"?"Your position is outside the mapped parcels":"No parcel at this location");render()});
+ upd();
+}
+function gpsStop(){if(gw!=null&&navigator.geolocation)navigator.geolocation.clearWatch(gw);gw=null;window.removeEventListener("deviceorientationabsolute",onOri,true);window.removeEventListener("deviceorientation",onOri,true);gpsOn=false}
+function rr(){if(fm==null){const n=Date.now();if(n-lastR>250){lastR=n;render()}}else upd()}
+function onOri(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;if(h==null)return;cmp=Math.round(h);if(!mv)hd=cmp;rr()}
+async function toggleGps(){
+ if(gpsOn){gpsStop();gpsMsg="";gps=null;render();return}
+ if(!navigator.geolocation){gpsMsg="This browser has no location support.";render();return}
+ gpsOn=true;ll0=null;gps=null;cmp=null;gpsMsg="Asking for location..."+(window.isSecureContext?"":" (page is not HTTPS)");render();
+ try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")toast("Compass permission was denied")}}catch(x){}
+ window.addEventListener("deviceorientationabsolute",onOri,true);window.addEventListener("deviceorientation",onOri,true);
+ gw=navigator.geolocation.watchPosition(p=>{const c=p.coords;if(!ll0)ll0=[c.latitude,c.longitude];const dx=(c.longitude-ll0[1])*111320*Math.cos(ll0[0]*Math.PI/180),dy=(c.latitude-ll0[0])*110540;pos=[50+dx/1.2,50-dy/1.2];cur=pos;mv=c.speed!=null&&c.speed>1&&c.heading!=null;if(mv)hd=Math.round(c.heading);gps={la:c.latitude,lo:c.longitude,ac:c.accuracy};gpsMsg="";const k=poly.findIndex(x=>pip(pos,x));sel=k<0?null:k;pop=k>=0;rr()},er=>{const m=["","Location blocked: permission denied, or this page is not allowed to use location.","Position unavailable: check that phone location is switched on.","Timed out waiting for a GPS fix."][er.code]||"Location error.";gpsStop();gpsMsg=m+" ("+er.message+")";render()},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+}
+function chg(p,v){const d=D[fm];setp(d,p,v);if(d.status==="none")d.status="draft";sv();upd()}
+document.addEventListener("input",e=>{const p=e.target.dataset&&e.target.dataset.p;if(p&&e.target.type!=="checkbox")chg(p,e.target.value)});
+document.addEventListener("change",e=>{const t=e.target,p=t.dataset&&t.dataset.p;
+ if(p)chg(p,t.type==="checkbox"?t.checked:t.value);
+ else if(t.id==="flt"){flt=t.value;render()}
+ else if(t.dataset&&t.dataset.t){if(t.dataset.t==="vis")vis=t.checked;else if(t.dataset.t==="wb")wb=t.checked;else lbl=t.checked;render()}});
+document.addEventListener("click",e=>{
+ const a=e.target.closest("[data-a]");if(!a||a.disabled)return;const k=a.dataset.a,i=+a.dataset.i;
+ if(k==="tab")tab=a.dataset.v;
+ else if(k==="tool_locate")tool="locate";
+ else if(k==="tool_explore")tool="explore";
+ else if(k==="full")vb=[-2,-2,104,104];
+ else if(k==="zoomsel")zoomTo(sel);
+ else if(k==="clear"){sel=null;pop=false}
+ else if(k==="cp")cp=!cp;
+ else if(k==="tbl")tbl=!tbl;
+ else if(k==="row"){sel=i;pop=true;zoomTo(i)}
+ else if(k==="pclose")pop=false;
+ else if(k==="form"){fm=sel;bt=0}
+ else if(k==="fclose")fm=null;
+ else if(k==="addcrop"){D[fm].crops.push({name:"",desc:"",qty:""});sv()}
+ else if(k==="bt")bt=i;
+ else if(k==="gps"){toggleGps();return}
+ else if(k==="msg"){toast(a.dataset.m);return}
+ else if(k==="reset"){D=poly.map((_,j)=>blank(j));sel=null;pos=null;hd=0;cur=null;pop=false;sv();toast("Demo data cleared")}
+ else if(k==="save"){const d=D[fm];if(d.status==="none")d.status="draft";sv();fm=null;toast("Saved as draft")}
+ else if(k==="done"){if(!finish(fm))return;fm=null}
+ else if(k==="complete"){if(!finish(sel))return}
+ render();
+});
+window.addEventListener("resize",upd);
+render();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+</script>
+</body>
+</html>
