@@ -104,7 +104,7 @@ label input,label select,label textarea{margin-top:3px}
 #map{display:block;width:100%;height:100%;touch-action:none;background:var(--mapbg)}
 .zb{position:absolute;right:10px;top:54px;display:flex;flex-direction:column;gap:6px;z-index:3}
 .zb button{width:42px;height:42px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 22px/1 inherit;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.pop{max-height:42%;overflow:auto}
+.pop{max-height:44%;overflow:hidden;display:flex;flex-direction:column}.pb{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;flex:1;min-height:0}.tb,.cb,.fb{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .chip{position:absolute;left:10px;top:44px;margin-top:0;background:var(--accs);color:var(--ink);border:1px solid var(--acc);padding:8px 11px;font-size:13px;z-index:4;max-width:80%}
 .gps{top:84px}
 .empty{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);text-align:center;width:76%;display:flex;flex-direction:column;gap:10px;align-items:center;color:var(--ink);z-index:2}
@@ -115,9 +115,9 @@ tr[data-a]{cursor:pointer}
 </head>
 <body>
 <div id="app">
-<div class="ttl"><b>Navigator Plus+</b></div>
+<div class="ttl"><b id="tt">Navigator Plus+</b></div>
 <div id="rb"></div>
-<div class="work" id="work"><div class="mapbox" id="mapbox"><canvas id="map"></canvas><div class="sbar" id="sbar"></div><svg class="na" id="na" viewBox="0 0 24 32" data-a="north"><path d="M12 1l7 19-7-5-7 5z" fill="var(--ink)"/><text x="12" y="31" text-anchor="middle" font-size="9" fill="var(--ink)">N</text></svg><div class="zb"><button data-a="zin" aria-label="Zoom in">+</button><button data-a="zout" aria-label="Zoom out">−</button></div><div id="ov"></div></div><div id="tpw"></div><div id="cpw"></div><div id="fmw"></div></div>
+<div class="work" id="work"><div class="mapbox" id="mapbox"><canvas id="map"></canvas><div class="sbar" id="sbar"></div><svg class="na" id="na" viewBox="0 0 24 32" data-a="north"><path d="M12 1l7 19-7-5-7 5z" fill="var(--ink)"/><text x="12" y="31" text-anchor="middle" font-size="9" fill="var(--ink)">N</text></svg><div class="zb"><button data-a="zin" aria-label="Zoom in">+</button><button data-a="zout" aria-label="Zoom out">−</button></div><div id="ov"></div><div id="pw"></div></div><div id="tpw"></div><div id="cpw"></div><div id="pjw"></div><div id="fmw"></div></div>
 <div class="sb"><span id="sc"></span><span id="sx"></span><span id="sp"></span></div>
 <div id="toast"></div>
 <input type="file" id="fi" multiple hidden>
@@ -163,7 +163,7 @@ function readDxf(txt){const L=txt.split(/\r?\n/),ents=[];let sec="",cur=null;
   if(cur)cur.c.push([c,v])}
  const lay={},skip={},add=(ln,f)=>{(lay[ln]=lay[ln]||[]).push(f)};
  const lyr=e=>{const x=e.c.find(q=>q[0]===8);return x?x[1].trim():"0"};
- const cl=s=>s.replace(/\\[pP]/g," ").replace(/\\[A-Za-z][^;\\]*;/g,"").replace(/[{}]/g,"").replace(/\\\\/g,"\\").replace(/\s+/g," ").trim();
+ const cl=s=>s.replace(/\^J/g," \u00b7 ").replace(/\\[pP]/g," \u00b7 ").replace(/\\[A-Za-z][^;\\]*;/g,"").replace(/[{}]/g,"").replace(/\\\\/g,"\\").replace(/\s+/g," ").trim();
  for(let i=0;i<ents.length;i++){const e=ents[i],t=e.t,ln=lyr(e),num=k=>{const x=e.c.find(q=>q[0]===k);return x?+x[1]:0};
   if(t==="LWPOLYLINE"){const pts=[];let cx=null;for(const[c,v]of e.c){if(c===10)cx=+v;else if(c===20&&cx!=null){pts.push([cx,+v]);cx=null}}
    if(pts.length>1)add(ln,{k:(num(70)&1)?"p":"l",g:[pts]})}
@@ -193,7 +193,7 @@ const g=(o,p)=>p.split(".").reduce((a,k)=>a==null?a:a[k],o);
 const setp=(o,p,v)=>{const k=p.split("."),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
 const ST={none:"Not started",draft:"Draft",done:"Completed"},PAL=["#d35400","#2980b9","#8e44ad","#16a085","#c0392b","#7f8c8d"];
 const O={roof:["GCI","Tiles","Thatch","Other"],wall:["Mud & wattle","Burnt brick","Timber","Other"],floors:["Rammed earth","Cement screed","Other"],cond:["Good","Fair","Poor"],tenure:["Customary","Mailo","Freehold","Leasehold"]};
-const IC={gps:'<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',locate:'<circle cx="12" cy="12" r="4"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',explore:'<path d="M5 3l14 7-6 2-2 7z"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',zoom:'<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',clear:'<path d="M5 5l14 14M19 5L5 19"/>',layers:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',table:'<rect x="3" y="5" width="18" height="14"/><path d="M3 10h18M9 5v14"/>',form:'<rect x="5" y="3" width="14" height="18"/><path d="M8 8h8M8 12h8M8 16h5"/>',check:'<path d="M4 12l5 5L20 6"/>',plus:'<path d="M12 4v16M4 12h16"/>',exp:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',reset:'<path d="M4 12a8 8 0 1 0 3-6M4 4v5h5"/>',follow:'<path d="M3 11l18-8-8 18-2-8z"/>',north:'<circle cx="12" cy="12" r="9"/><path d="M12 5l3 7h-6zM12 19v-3"/>'};
+const IC={gps:'<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',locate:'<circle cx="12" cy="12" r="4"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',explore:'<path d="M5 3l14 7-6 2-2 7z"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',zoom:'<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',clear:'<path d="M5 5l14 14M19 5L5 19"/>',layers:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',table:'<rect x="3" y="5" width="18" height="14"/><path d="M3 10h18M9 5v14"/>',form:'<rect x="5" y="3" width="14" height="18"/><path d="M8 8h8M8 12h8M8 16h5"/>',check:'<path d="M4 12l5 5L20 6"/>',plus:'<path d="M12 4v16M4 12h16"/>',exp:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',reset:'<path d="M4 12a8 8 0 1 0 3-6M4 4v5h5"/>',follow:'<path d="M3 11l18-8-8 18-2-8z"/>',lock:'<rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',north:'<circle cx="12" cy="12" r="9"/><path d="M12 5l3 7h-6zM12 19v-3"/>'};
 let P={layers:[],forms:{},crs:null,fl:null,wb:false},V={cx:0,cy:0,s:1,r:0,set:false};
 let tab="map",tool="explore",tbl=false,cp=false,fm=null,sel=null,pop=false,pos=null,hd=0,lbl=true,flt="all",bt=0,tl=null,follow=false,gpsOn=false,gpsMsg="",gps=null,cmp=null,gw=null,mv=false,cur=null,here=null,raf=0,tt,svT,lastR=0,W=0,H=0;
 const blank=()=>({v:1,status:"none",serial:"",owner:"",phone:"",village:"",subcounty:"",parish:"",district:"",plot:"",tenure:"",interest:"",crops:[{name:"",desc:"",qty:""}],bld:[0,1,2].map(()=>({type:"",roof:"",wall:"",windows:"",door:"",floors:"",accom:"",cond:"",area:""})),oth:{fences:"",graves:"",tanks:"",others:""},svc:{electricity:false,telephone:false,water:false,road:false},desc:"",photo:false,signed:false});
@@ -205,7 +205,21 @@ const sw=s=>`<i class="sw s-${s}"></i>`;
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("navplus",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const dbGet=async k=>{try{const d=await idb();return await new Promise(r=>{const q=d.transaction("k").objectStore("k").get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()})}catch(x){}};
 const dbSet=async(k,v)=>{try{const d=await idb();return await new Promise(r=>{const t=d.transaction("k","readwrite");t.objectStore("k").put(v,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false)})}catch(x){}};
-const sv=()=>{clearTimeout(svT);svT=setTimeout(()=>dbSet("proj",{P,V}),400)};
+let PID=null,PIDX=[],pj=false,lastPop="";
+const sv=()=>{clearTimeout(svT);svT=setTimeout(saveNow,400)};
+async function saveNow(){if(!PID)return;clearTimeout(svT);await dbSet("p:"+PID,{P,V});const x=PIDX.find(p=>p.id===PID);if(x){x.n=P.name;x.u=Date.now()}await dbSet("index",PIDX)}
+const resetUi=()=>{sel=null;pop=false;fm=null;here=null;tl=null;follow=false;if(pos)findHere()};
+async function useProject(id,data,name){await saveNow();PID=id;P=data.P;V=data.V||{cx:0,cy:0,s:1,r:0,set:false};if(name)P.name=name;if(!P.name)P.name="Project";P.wb=!!P.wb;P.layers.forEach(l=>{if(!l.col)l.col=PAL[0]});
+ if(!PIDX.find(p=>p.id===id))PIDX.push({id,n:P.name,u:Date.now()});await dbSet("cur",id);await saveNow();resetUi();render();if(!V.set&&P.layers.length)fitAll()}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const nameFor=b=>{let n=b,k=2;while(PIDX.some(p=>p.n===n))n=b+" "+k++;return n};
+async function newProject(){const n=prompt("Name of the new project",nameFor("New project"));if(!n)return;await useProject(newId(),{P:{layers:[],forms:{},crs:null,fl:null,wb:P.wb,lockR:P.lockR},V:null},n.trim());pj=false;render();toast("Project created")}
+async function saveAs(){const n=prompt("Save a copy as",nameFor(P.name+" copy"));if(!n)return;await saveNow();await useProject(newId(),{P:structuredClone(P),V:{...V}},n.trim());pj=false;render();toast("Saved as \""+P.name+"\"")}
+async function openProject(id){if(id===PID){pj=false;render();return}const s=await dbGet("p:"+id);if(!s){toast("Could not open that project");return}await useProject(id,s);pj=false;render();toast("Opened \""+P.name+"\"")}
+async function renameProject(id){const x=PIDX.find(p=>p.id===id),n=prompt("Rename project",x.n);if(!n)return;x.n=n.trim();if(id===PID){P.name=x.n;sv()}else{const s=await dbGet("p:"+id);if(s){s.P.name=x.n;await dbSet("p:"+id,s)}}await dbSet("index",PIDX);render()}
+async function deleteProject(id){const x=PIDX.find(p=>p.id===id);if(!confirm("Delete project \""+x.n+"\" and all its forms from this phone? Make a backup first if you need it."))return;
+ PIDX=PIDX.filter(p=>p.id!==id);await dbSet("index",PIDX);try{const d=await idb();d.transaction("k","readwrite").objectStore("k").delete("p:"+id)}catch(e){}
+ if(id===PID){PID=null;if(PIDX.length){const s=await dbGet("p:"+PIDX[0].id);await useProject(PIDX[0].id,s)}else await useProject(newId(),{P:{layers:[],forms:{},crs:null,fl:null,wb:P.wb,lockR:P.lockR},V:null},"My project")}render();toast("Project deleted")}
 function toast(m){const t=$("toast");t.textContent=m;t.className="on";clearTimeout(tt);tt=setTimeout(()=>t.className="",2600)}
 // ---------- view maths ----------
 const unproj=(sx,sy)=>{const c=Math.cos(V.r),s=Math.sin(V.r),a=(sx-W/2)/V.s,b=(sy-H/2)/V.s;return[V.cx+a*c+b*s,V.cy+a*s-b*c]};
@@ -231,10 +245,11 @@ function draw(){const c=$("map");if(!c)return;const dpr=window.devicePixelRatio|
  });
  if(sel&&P.layers[sel.l]&&P.layers[sel.l].vis){const f=P.layers[sel.l].feats[sel.i];if(f){x.beginPath();path(f.g,f.k==="p");if(f.k==="p"){x.fillStyle=C("sf");x.fill("evenodd")}x.strokeStyle=C("sl");x.lineWidth=3;x.stroke()}}
  x.textAlign="center";x.textBaseline="middle";x.font="12px 'Segoe UI',system-ui,sans-serif";x.lineWidth=3;x.strokeStyle=bg;x.fillStyle=ink;
- const T=(t,q)=>{x.strokeText(t,q[0],q[1]);x.fillText(t,q[0],q[1])};
+ const used=[],T=(t,q)=>{const w=x.measureText(t).width,hgt=parseInt(x.font)||12,r=[q[0]-w/2,q[1]-hgt/2,q[0]+w/2,q[1]+hgt/2];for(const u of used)if(r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1])return;used.push(r);x.strokeText(t,q[0],q[1]);x.fillText(t,q[0],q[1])};
+ const fnt=n=>n+"px 'Segoe UI',system-ui,sans-serif";
  P.layers.forEach(l=>{if(!l.vis)return;l.feats.forEach((f,i)=>{if(!on(f))return;
-  if(f.k==="t"){const sz=Math.min(40,(f.h||2)*s);if(sz>=6){x.font=sz+"px 'Segoe UI',system-ui,sans-serif";T(f.tx,px(f.c[0],f.c[1]))}}
-  else if(f.k==="p"&&lbl&&l.lbl&&(f.b[2]-f.b[0])*s>26){x.font="12px 'Segoe UI',system-ui,sans-serif";T(lab(l,f,i),px(f.c[0],f.c[1]))}})});
+  if(f.k==="t"){x.font=fnt(Math.round(Math.max(11,Math.min(30,(f.h||2)*s))));T(f.tx,px(f.c[0],f.c[1]))}
+  else if(f.k==="p"&&lbl&&l.lbl&&(f.b[2]-f.b[0])*s>26){x.font=fnt(12);T(lab(l,f,i),px(f.c[0],f.c[1]))}})});
  if(pos){const q=px(pos[0],pos[1]),th=hd*Math.PI/180+V.r;
   if(gps&&gps.ac){x.fillStyle="rgba(0,121,193,.18)";x.beginPath();x.arc(q[0],q[1],Math.max(8,gps.ac*s),0,7);x.fill()}
   x.save();x.translate(q[0],q[1]);x.rotate(th);x.fillStyle="rgba(0,121,193,.3)";x.beginPath();x.moveTo(0,0);x.lineTo(-24,-44);x.quadraticCurveTo(0,-54,24,-44);x.fill();
@@ -260,17 +275,19 @@ function ribbon(){
  const B=(a,l,ic,o)=>{o=o||{};return `<button class="rb${o.on?" on":""}" data-a="${a}"${o.dis?" disabled":""}><svg viewBox="0 0 24 24">${IC[ic]}</svg>${l}</button>`},G=(l,b)=>`<div class="grp"><div class="gb">${b}</div><div class="gl">${l}</div></div>`;
  const ns=!sel,fs=!(sel&&P.layers[sel.l]&&P.layers[sel.l].id===P.fl&&P.layers[sel.l].feats[sel.i].k==="p");
  const fb=B("form","Open form","form",{dis:fs})+B("complete","Complete","check",{dis:fs});
- const m={map:G("Navigate",B("tool_explore","Explore","explore",{on:tool==="explore"})+B("tool_locate","Locate","locate",{on:tool==="locate"})+B("gps","My GPS","gps",{on:gpsOn})+B("follow","Follow","follow",{on:follow,dis:!pos})+B("north","North up","north")+B("full","Full extent","full")+B("zoomsel","Zoom to","zoom",{dis:ns}))+G("Selection",B("clear","Clear","clear",{dis:ns}))+G("Valuation forms",fb)+G("Panes",B("cp","Contents","layers",{on:cp})+B("tbl","Table","table",{on:tbl})),
-  edit:G("Forms",fb),proj:G("Data",B("add","Add layer","plus")+B("csv","Export forms","exp")+B("backup","Backup","exp"))+G("Project",B("clearproj","Clear project","reset"))};
+ const m={map:G("Navigate",B("tool_explore","Explore","explore",{on:tool==="explore"})+B("tool_locate","Locate","locate",{on:tool==="locate"})+B("gps","My GPS","gps",{on:gpsOn})+B("follow","Follow","follow",{on:follow,dis:!pos})+B("north","North up","north")+B("lockr","Lock rotation","lock",{on:P.lockR})+B("full","Full extent","full")+B("zoomsel","Zoom to","zoom",{dis:ns}))+G("Selection",B("clear","Clear","clear",{dis:ns}))+G("Valuation forms",fb)+G("Panes",B("cp","Contents","layers",{on:cp})+B("tbl","Table","table",{on:tbl})),
+  edit:G("Forms",fb),proj:G("Project",B("pj","Open","layers",{on:pj})+B("newp","New","plus")+B("saveas","Save as","exp"))+G("Data",B("add","Add layer","plus")+B("csv","Export forms","exp")+B("backup","Backup","exp"))};
  return `<div class="tabs">${[["map","Map"],["edit","Edit"],["proj","Project"]].map(([k,l])=>`<button class="${tab===k?"on":""}" data-a="tab" data-v="${k}">${l}</button>`).join("")}</div><div class="ribbon" id="rbb">${m[tab]}</div>`}
 function ovHtml(){let h="";
  if(!P.layers.length)h+=`<div class="empty"><b>No data yet</b><div>Add a zipped shapefile or a DXF to begin.</div><button class="tbtn pri" data-a="add">Add layer</button></div>`;
  const box=gpsMsg||(gpsOn&&gps)?`<div class="gps">${gpsMsg||("Lat "+gps.la.toFixed(6)+"<br>Lon "+gps.lo.toFixed(6)+"<br>\u00b1"+Math.round(gps.ac)+" m \u00b7 "+(cmp!=null?"compass "+cmp+"\u00b0":"no compass data"))}</div>`:"";
  const l=LY();if(l&&here!=null)h+=`<div class="chip" data-a="gohere">You are on: <b>${esc(lab(l,l.feats[here],here))}</b> \u00b7 ${sw(stat(l,here))}${ST[stat(l,here)]} \u203a</div>`;
  h+=box;
- if(sel&&pop&&P.layers[sel.l]){const L=P.layers[sel.l],f=L.feats[sel.i],isF=L.id===P.fl&&f.k==="p",R=(a,b)=>`<div>${esc(a)}</div><div>${esc(b)}</div>`;
-  h+=`<div class="pop"><div class="ph"><span>${esc(L.name)}${f.k==="t"?"":" \u2013 "+esc(lab(L,f,sel.i))}</span><button class="x" data-a="pclose" aria-label="Close">\u2715</button></div>${isF&&here===sel.i?`<div class="here">GPS position is inside this parcel</div>`:""}<div class="pr">${isF?`<div>Status</div><div>${sw(stat(L,sel.i))}${ST[stat(L,sel.i)]}</div>`:""}${L.fields.filter(k=>f.a[k]!==undefined&&f.a[k]!=="").map(k=>R(k,f.a[k])).join("")}</div>${isF?`<div class="pf"><button data-a="form">Edit form</button><button data-a="zoomsel">Zoom to</button></div>`:`<div class="pf"><button data-a="zoomsel">Zoom to</button></div>`}</div>`}
  return h}
+function popHtml(){
+ if(sel&&pop&&P.layers[sel.l]){const L=P.layers[sel.l],f=L.feats[sel.i],isF=L.id===P.fl&&f.k==="p",R=(a,b)=>`<div>${esc(a)}</div><div>${esc(b)}</div>`;
+  return `<div class="pop"><div class="ph"><span>${esc(L.name)}${f.k==="t"?"":" \u2013 "+esc(lab(L,f,sel.i))}</span><button class="x" data-a="pclose" aria-label="Close">\u2715</button></div>${isF&&here===sel.i?`<div class="here">GPS position is inside this parcel</div>`:""}<div class="pb" id="pb"><div class="pr">${isF?`<div>Status</div><div>${sw(stat(L,sel.i))}${ST[stat(L,sel.i)]}</div>`:""}${L.fields.filter(k=>f.a[k]!==undefined&&f.a[k]!=="").map(k=>R(k,f.a[k])).join("")}</div></div>${isF?`<div class="pf"><button data-a="form">Edit form</button><button data-a="zoomsel">Zoom to</button></div>`:`<div class="pf"><button data-a="zoomsel">Zoom to</button></div>`}</div>`}
+ return ""}
 function tblHtml(){const li=tl!=null&&P.layers[tl]?tl:(sel?sel.l:P.layers.findIndex(l=>l.id===P.fl));const L=P.layers[li>=0?li:0];if(!L)return `<div class="tp"><div class="th"><b>Table</b></div><div class="tb"><div class="tr1 mut">No layers</div></div></div>`;
  const isF=L.id===P.fl,rows=[];L.feats.forEach((f,i)=>{if(f.k==="t")return;if(isF&&flt!=="all"&&stat(L,i)!==flt)return;rows.push(i)});
  const cols=L.fields.filter(k=>k!=="Text").slice(0,14);
@@ -293,8 +310,11 @@ function formHtml(){const l=P.layers[fm.l],f=l.feats[fm.i],d=FM(fk()),b=bt;
  <details><summary>Buildings</summary><div class="in"><div class="seg">${[0,1,2].map(i=>`<button class="${b===i?"on":""}" data-a="bt" data-i="${i}">Building ${i+1}</button>`).join("")}</div>${F("bld."+b+".type","Type")}${F("bld."+b+".roof","Roof",O.roof)}${F("bld."+b+".wall","Wall",O.wall)}${F("bld."+b+".windows","Windows")}${F("bld."+b+".door","Door")}${F("bld."+b+".floors","Floor",O.floors)}${F("bld."+b+".accom","Accommodation")}${F("bld."+b+".cond","Condition",O.cond)}${F("bld."+b+".area","Area (m\u00b2)")}</div></details>
  <details><summary>Other improvements and services</summary><div class="in">${F("oth.fences","Fences")}${F("oth.graves","Graves")}${F("oth.tanks","Tanks")}${F("oth.others","Others")}${CK("svc.electricity","Electricity")}${CK("svc.telephone","Telephone")}${CK("svc.water","Water")}${CK("svc.road","Road access")}</div></details>
  <details><summary>Description and checks</summary><div class="in"><label>Brief description of improvements<textarea data-p="desc" rows="3">${esc(d.desc)}</textarea></label>${CK("photo","Photograph taken")}${CK("signed","Signed on paper")}</div></details></div></div>`}
+function pjHtml(){const fmt=t=>t?new Date(t).toLocaleString([], {dateStyle:"medium",timeStyle:"short"}):"";
+ return `<div class="cpn"><div class="ft"><b>Projects</b><button class="x" data-a="pj" aria-label="Close">\u2715</button></div><div class="cb">${PIDX.slice().sort((x,y)=>y.u-x.u).map(p=>`<div class="tr1" style="border-bottom:1px solid var(--line)"><b>${esc(p.n)}</b>${p.id===PID?' <span class="mut">(open)</span>':""}<div class="mut" style="font-size:12px;margin:2px 0 6px">Saved ${fmt(p.u)}</div><div style="display:flex;gap:6px"><button class="tbtn" data-a="pjopen" data-id="${p.id}"${p.id===PID?" disabled":""}>Open</button><button class="tbtn" data-a="pjren" data-id="${p.id}">Rename</button><button class="tbtn" data-a="pjdel" data-id="${p.id}">Delete</button></div></div>`).join("")}<div class="tr1"><button class="tbtn pri" data-a="newp">New project</button></div><div class="tr1 mut" style="font-size:12px">Changes are saved automatically on this phone. Use Backup to keep a copy as a file.</div></div></div>`}
 function render(){const rbb=$("rbb"),rl=rbb?rbb.scrollLeft:0;$("rb").innerHTML=ribbon();$("rbb").scrollLeft=rl;
- $("ov").innerHTML=ovHtml();const tb=$("tb"),ts=tb?tb.scrollTop:0;$("tpw").innerHTML=tbl?tblHtml():"";if($("tb"))$("tb").scrollTop=ts;
+ $("ov").innerHTML=ovHtml();{const pb=$("pb"),k=sel?sel.l+":"+sel.i:"",ps=pb&&lastPop===k?pb.scrollTop:0;$("pw").innerHTML=pop?popHtml():"";lastPop=k;if($("pb"))$("pb").scrollTop=ps}
+ $("pjw").innerHTML=pj?pjHtml():"";$("tt").textContent="Navigator Plus+  \u00b7  "+(P.name||"");const tb=$("tb"),ts=tb?tb.scrollTop:0;$("tpw").innerHTML=tbl?tblHtml():"";if($("tb"))$("tb").scrollTop=ts;
  $("cpw").innerHTML=cp?cpHtml():"";if(fm&&!$("fb"))$("fmw").innerHTML=formHtml();else if(!fm)$("fmw").innerHTML="";
  const m=$("mapbox");["mapbg","stk","ink"].forEach((k,i)=>P.wb?m.style.setProperty("--"+k,["#fff","#6e6e6e","#222"][i]):m.style.removeProperty("--"+k));
  m.style.setProperty("--line",P.wb?"#c6c6c6":"");dirty()}
@@ -308,7 +328,7 @@ function csv(){const l=LY();if(!l){toast("Choose a forms layer in Contents first
  const rows=[];l.feats.forEach((f,i)=>{if(f.k!=="p")return;const r={};l.fields.forEach(k=>r["attr."+k]=f.a[k]);r.status=stat(l,i);const fo=P.forms[key(l,i)];if(fo)flat(fo,"",r);rows.push(r)});
  const cols=[];rows.forEach(r=>Object.keys(r).forEach(k=>{if(!cols.includes(k))cols.push(k)}));const q=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  dl("valuation-forms.csv","\ufeff"+cols.join(",")+"\n"+rows.map(r=>cols.map(c=>q(r[c])).join(",")).join("\n"),"text/csv");toast("Exported "+rows.length+" rows")}
-function restore(o){if(!o||!o.P||!Array.isArray(o.P.layers)){toast("That file is not a Navigator Plus+ backup");return}if(!confirm("Replace the current project with this backup?"))return;P=o.P;P.wb=!!P.wb;V={cx:0,cy:0,s:1,r:0,set:false};sel=null;pop=false;fm=null;here=null;render();fitAll();sv();toast("Backup restored")}
+async function restore(o){if(!o||!o.P||!Array.isArray(o.P.layers)){toast("That file is not a Navigator Plus+ backup");return}await useProject(newId(),{P:o.P,V:null},nameFor((o.P.name||"Restored project")));pj=false;render();fitAll();toast("Backup restored as a new project")}
 async function addFiles(files){const M={},low={};let nl=0;
  for(const f of files){const nm=f.name,buf=await f.arrayBuffer();
   if(/\.json$/i.test(nm)){try{restore(JSON.parse(new TextDecoder().decode(buf)))}catch(x){toast("Could not read the backup file")}return}
@@ -352,12 +372,12 @@ function initMap(){const c=$("map");c.style.touchAction="none";
  c.addEventListener("pointermove",e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);if(!gs)return;const pts=[...ptr.values()],r=c.getBoundingClientRect();
   if(ptr.size===1&&!moved&&Math.hypot(e.clientX-s0[0],e.clientY-s0[1])<8)return;moved=true;if(follow){follow=false;render()}
   const m=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]);
-  if(pts.length>1){V.s=Math.max(.005,Math.min(500,gs.s*Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])/(gs.d||1)));V.r=gs.r+(Math.atan2(pts[1][1]-pts[0][1],pts[1][0]-pts[0][0])-gs.g)}
+  if(pts.length>1){V.s=Math.max(.005,Math.min(500,gs.s*Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])/(gs.d||1)));if(!P.lockR)V.r=gs.r+(Math.atan2(pts[1][1]-pts[0][1],pts[1][0]-pts[0][0])-gs.g)}
   anchor(gs.a[0],gs.a[1],m[0]-r.left,m[1]-r.top);V.set=true;dirty()});
  const up=e=>{if(!ptr.has(e.pointerId))return;const was=ptr.size===1&&!moved&&Date.now()-t0<600;ptr.delete(e.pointerId);gstart();if(was){const r=c.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)}else if(!ptr.size)sv()};
  c.addEventListener("pointerup",up);c.addEventListener("pointercancel",e=>{ptr.delete(e.pointerId);gstart()});
  c.addEventListener("wheel",e=>{e.preventDefault();const r=c.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,a=unproj(sx,sy);
-  if(e.shiftKey||e.altKey)V.r+=e.deltaY*.003;else V.s=Math.max(.005,Math.min(500,V.s*Math.exp(-e.deltaY*.0015)));anchor(a[0],a[1],sx,sy);V.set=true;dirty();sv()},{passive:false})}
+  if(e.shiftKey||e.altKey){if(!P.lockR)V.r+=e.deltaY*.003}else V.s=Math.max(.005,Math.min(500,V.s*Math.exp(-e.deltaY*.0015)));anchor(a[0],a[1],sx,sy);V.set=true;dirty();sv()},{passive:false})}
 function zoomBy(k){const a=[V.cx,V.cy];V.s=Math.max(.005,Math.min(500,V.s*k));V.cx=a[0];V.cy=a[1];dirty();sv()}
 function tap(sx,sy){const[e,n]=unproj(sx,sy);cur=[e,n];
  if(tool==="locate"){if(pos){const dx=e-pos[0],dy=n-pos[1];if(Math.hypot(dx,dy)>1)hd=(Math.atan2(dx,dy)*180/Math.PI+360)%360}gps=null;pos=[e,n];findHere();render();return}
@@ -374,6 +394,10 @@ document.addEventListener("change",e=>{const t=e.target,p=t.dataset&&t.dataset.p
 document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a||a.disabled)return;const k=a.dataset.a,i=+a.dataset.i;
  if(k==="tab")tab=a.dataset.v;else if(k==="tool_locate")tool="locate";else if(k==="tool_explore")tool="explore";
  else if(k==="full")fitAll();else if(k==="zoomsel")zoomSel();else if(k==="north"){V.r=0;dirty();sv()}
+ else if(k==="lockr"){P.lockR=!P.lockR;sv();toast(P.lockR?"Rotation locked":"Rotation unlocked")}
+ else if(k==="pj")pj=!pj
+ else if(k==="newp"){newProject();return}else if(k==="saveas"){saveAs();return}
+ else if(k==="pjopen"){openProject(a.dataset.id);return}else if(k==="pjren"){renameProject(a.dataset.id);return}else if(k==="pjdel"){deleteProject(a.dataset.id);return}
  else if(k==="zin"){zoomBy(1.6);return}else if(k==="zout"){zoomBy(1/1.6);return}
  else if(k==="follow"){follow=!follow;if(follow&&pos){V.cx=pos[0];V.cy=pos[1]}}
  else if(k==="clear"){sel=null;pop=false}else if(k==="cp")cp=!cp;else if(k==="tbl")tbl=!tbl;
@@ -387,8 +411,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a
  else if(k==="gps"){toggleGps();return}
  else if(k==="add"){$("fi").click();return}
  else if(k==="csv"){csv();return}
- else if(k==="backup"){dl("navigator-plus-backup.json",JSON.stringify({app:"navigator-plus",P}),"application/json");toast("Backup downloaded");return}
- else if(k==="clearproj"){if(confirm("Remove all layers and all form data from this phone?")){P={layers:[],forms:{},crs:null,fl:null,wb:P.wb};V={cx:0,cy:0,s:1,r:0,set:false};sel=null;pop=false;fm=null;pos=null;here=null;sv();toast("Project cleared")}}
+ else if(k==="backup"){dl((P.name||"navigator-plus").replace(/[^\w-]+/g,"_")+"-backup.json",JSON.stringify({app:"navigator-plus",P}),"application/json");toast("Backup downloaded");return}
  else if(k==="layrm"){if(confirm("Remove layer \""+P.layers[i].name+"\"?")){const L=P.layers[i];Object.keys(P.forms).forEach(q=>{if(q.startsWith(L.id+":"))delete P.forms[q]});P.layers.splice(i,1);if(P.fl===L.id)P.fl=null;sel=null;pop=false;tl=null;findHere();sv()}}
  else if(k==="save"){const d=FM(fk());if(d.status==="none")d.status="draft";sv();fm=null;toast("Saved as draft")}
  else if(k==="done"){if(!finish(P.layers[fm.l],fm.i))return;fm=null}
@@ -397,7 +420,11 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a
 addEventListener("resize",dirty);
 // ---------- start ----------
 (async()=>{try{localStorage.removeItem("pvc-proto2")}catch(x){}
- const s=await dbGet("proj");if(s&&s.P&&s.V){P=s.P;V=s.V;P.layers.forEach(l=>{if(!l.col)l.col=PAL[0]})}
+ PIDX=(await dbGet("index"))||[];let id=await dbGet("cur"),s=null;
+ if(id&&PIDX.find(p=>p.id===id))s=await dbGet("p:"+id);
+ if(!s&&PIDX.length){id=PIDX[0].id;s=await dbGet("p:"+id)}
+ if(!s){const old=await dbGet("proj");id=newId();s=old&&old.P?old:{P:{layers:[],forms:{},crs:null,fl:null,wb:false},V:null};if(!s.P.name)s.P.name="My project";PIDX=[{id,n:s.P.name,u:Date.now()}]}
+ PID=id;P=s.P;V=s.V||V;if(!P.name)P.name="My project";P.layers.forEach(l=>{if(!l.col)l.col=PAL[0]});await dbSet("cur",PID);await saveNow();
  initMap();new ResizeObserver(dirty).observe($("mapbox"));render();draw();if(P.layers.length&&!V.set)fitAll();
  if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})})();
 
