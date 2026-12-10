@@ -163,7 +163,7 @@ function readDxf(txt){const L=txt.split(/\r?\n/),ents=[];let sec="",cur=null;
   if(cur)cur.c.push([c,v])}
  const lay={},skip={},add=(ln,f)=>{(lay[ln]=lay[ln]||[]).push(f)};
  const lyr=e=>{const x=e.c.find(q=>q[0]===8);return x?x[1].trim():"0"};
- const cl=s=>s.replace(/\^J/g," \u00b7 ").replace(/\\[pP]/g," \u00b7 ").replace(/\\[A-Za-z][^;\\]*;/g,"").replace(/[{}]/g,"").replace(/\\\\/g,"\\").replace(/\s+/g," ").trim();
+ const cl=s=>s.replace(/\^J/g,"\n").replace(/\\[pP]/g,"\n").replace(/\\[A-Za-z][^;\\]*;/g,"").replace(/[{}]/g,"").replace(/\\\\/g,"\\").replace(/[ \t]+/g," ").replace(/ ?\n ?/g,"\n").trim();
  for(let i=0;i<ents.length;i++){const e=ents[i],t=e.t,ln=lyr(e),num=k=>{const x=e.c.find(q=>q[0]===k);return x?+x[1]:0};
   if(t==="LWPOLYLINE"){const pts=[];let cx=null;for(const[c,v]of e.c){if(c===10)cx=+v;else if(c===20&&cx!=null){pts.push([cx,+v]);cx=null}}
    if(pts.length>1)add(ln,{k:(num(70)&1)?"p":"l",g:[pts]})}
@@ -172,7 +172,12 @@ function readDxf(txt){const L=txt.split(/\r?\n/),ents=[];let sec="",cur=null;
   else if(t==="LINE")add(ln,{k:"l",g:[[[num(10),num(20)],[num(11),num(21)]]]});
   else if(t==="POINT")add(ln,{k:"pt",g:[[[num(10),num(20)]]]});
   else if(t==="TEXT"||t==="MTEXT"){const s=t==="TEXT"?(e.c.find(q=>q[0]===1)||[0,""])[1]:e.c.filter(q=>q[0]===3).map(q=>q[1]).join("")+(e.c.find(q=>q[0]===1)||[0,""])[1];
-   const tx=cl(s);if(tx)add(ln,{k:"t",g:[[[num(10),num(20)]]],tx,h:num(40)||2})}
+   const tx=cl(s);if(tx){const h=num(40)||2,ls=tx.split("\n"),mx=Math.max(...ls.map(u=>u.length));let hj=0,vj=0,ax=num(10),ay=num(20),rot=num(50)*Math.PI/180,W;
+    if(t==="MTEXT"){const a=num(71)||1;hj=[0,1,2][(a-1)%3];vj=[2,1,0][Math.floor((a-1)/3)];W=mx*.65*h;const rw=num(41);if(rw>0)W=Math.min(W,rw);if(e.c.some(q=>q[0]===11))rot=Math.atan2(num(21),num(11))}
+    else{const j1=num(72),j2=num(73);if(j1||j2){ax=num(11);ay=num(21)}hj=j1===1||j1===4?1:j1===2?2:0;vj=j1===4?1:j2===2?1:j2===3?2:0;W=mx*.65*h*(num(41)||1)}
+    const H=ls.length*h*1.5,x0=hj===0?0:hj===1?-W/2:-W,x1=x0+W,y0=vj===0?0:vj===1?-H/2:-H,y1=y0+H,co=Math.cos(rot),si=Math.sin(rot),
+     box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(p=>[ax+p[0]*co-p[1]*si,ay+p[0]*si+p[1]*co]),cx=(box[0][0]+box[2][0])/2,cy=(box[0][1]+box[2][1])/2;
+    add(ln,{k:"t",g:[[[cx,cy]]],tx,h,box})}}
   else if(t!=="VERTEX"&&t!=="SEQEND")skip[t]=(skip[t]||0)+1}
  return{lay,skip}}
 // ---------- layer building ----------
@@ -199,7 +204,7 @@ let tab="map",tool="explore",tbl=false,cp=false,fm=null,sel=null,pop=false,pos=n
 const blank=()=>({v:1,status:"none",serial:"",owner:"",phone:"",village:"",subcounty:"",parish:"",district:"",plot:"",tenure:"",interest:"",crops:[{name:"",desc:"",qty:""}],bld:[0,1,2].map(()=>({type:"",roof:"",wall:"",windows:"",door:"",floors:"",accom:"",cond:"",area:""})),oth:{fences:"",graves:"",tanks:"",others:""},svc:{electricity:false,telephone:false,water:false,road:false},desc:"",photo:false,signed:false});
 const LY=()=>P.layers.find(l=>l.id===P.fl);
 const key=(l,i)=>l.id+":"+i,FM=k=>P.forms[k]||(P.forms[k]=blank()),stat=(l,i)=>(P.forms[key(l,i)]||{}).status||"none";
-const lab=(l,f,i)=>{const v=l.lbl&&f.a[l.lbl];return v===undefined||v===""?String(i+1):String(v)};
+const lab=(l,f,i)=>{const v=l.lbl?f.a[l.lbl]:undefined;return v==null||v===""?String(i+1):String(v)};
 const sw=s=>`<i class="sw s-${s}"></i>`;
 // ---------- storage ----------
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("navplus",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -210,7 +215,7 @@ const sv=()=>{clearTimeout(svT);svT=setTimeout(saveNow,400)};
 async function saveNow(){if(!PID)return;clearTimeout(svT);await dbSet("p:"+PID,{P,V});const x=PIDX.find(p=>p.id===PID);if(x){x.n=P.name;x.u=Date.now()}await dbSet("index",PIDX)}
 const resetUi=()=>{sel=null;pop=false;fm=null;here=null;tl=null;follow=false;if(pos)findHere()};
 async function useProject(id,data,name){await saveNow();PID=id;P=data.P;V=data.V||{cx:0,cy:0,s:1,r:0,set:false};if(name)P.name=name;if(!P.name)P.name="Project";P.wb=!!P.wb;P.layers.forEach(l=>{if(!l.col)l.col=PAL[0]});
- if(!PIDX.find(p=>p.id===id))PIDX.push({id,n:P.name,u:Date.now()});await dbSet("cur",id);await saveNow();resetUi();render();if(!V.set&&P.layers.length)fitAll()}
+ if(!PIDX.find(p=>p.id===id))PIDX.push({id,n:P.name,u:Date.now()});await dbSet("cur",id);await saveNow();attachLabels();resetUi();render();if(!V.set&&P.layers.length)fitAll()}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const nameFor=b=>{let n=b,k=2;while(PIDX.some(p=>p.n===n))n=b+" "+k++;return n};
 async function newProject(){const n=prompt("Name of the new project",nameFor("New project"));if(!n)return;await useProject(newId(),{P:{layers:[],forms:{},crs:null,fl:null,wb:P.wb,lockR:P.lockR},V:null},n.trim());pj=false;render();toast("Project created")}
@@ -245,11 +250,11 @@ function draw(){const c=$("map");if(!c)return;const dpr=window.devicePixelRatio|
  });
  if(sel&&P.layers[sel.l]&&P.layers[sel.l].vis){const f=P.layers[sel.l].feats[sel.i];if(f){x.beginPath();path(f.g,f.k==="p");if(f.k==="p"){x.fillStyle=C("sf");x.fill("evenodd")}x.strokeStyle=C("sl");x.lineWidth=3;x.stroke()}}
  x.textAlign="center";x.textBaseline="middle";x.font="12px 'Segoe UI',system-ui,sans-serif";x.lineWidth=3;x.strokeStyle=bg;x.fillStyle=ink;
- const used=[],T=(t,q)=>{const w=x.measureText(t).width,hgt=parseInt(x.font)||12,r=[q[0]-w/2,q[1]-hgt/2,q[0]+w/2,q[1]+hgt/2];for(const u of used)if(r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1])return;used.push(r);x.strokeText(t,q[0],q[1]);x.fillText(t,q[0],q[1])};
+ const used=[],T=(t,q)=>{const ls=t.split("\n"),hg=parseInt(x.font)||12,lh=hg*1.15,w=Math.max(...ls.map(u=>x.measureText(u).width)),h=lh*ls.length;let cx=q[0];if(cx>0&&cx<W)cx=Math.min(Math.max(cx,w/2+4),W-w/2-4);
+  const r=[cx-w/2,q[1]-h/2,cx+w/2,q[1]+h/2];for(const u of used)if(r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1])return;used.push(r);ls.forEach((u,i)=>{const yy=q[1]-h/2+lh*(i+.5);x.strokeText(u,cx,yy);x.fillText(u,cx,yy)})};
  const fnt=n=>n+"px 'Segoe UI',system-ui,sans-serif";
- P.layers.forEach(l=>{if(!l.vis)return;l.feats.forEach((f,i)=>{if(!on(f))return;
-  if(f.k==="t"){x.font=fnt(Math.round(Math.max(11,Math.min(30,(f.h||2)*s))));T(f.tx,px(f.c[0],f.c[1]))}
-  else if(f.k==="p"&&lbl&&l.lbl&&(f.b[2]-f.b[0])*s>26){x.font=fnt(12);T(lab(l,f,i),px(f.c[0],f.c[1]))}})});
+ P.layers.forEach(l=>{if(!l.vis)return;l.feats.forEach(f=>{if(f.k==="t"&&on(f)){x.font=fnt(Math.round(Math.max(11,Math.min(30,(f.h||2)*s))));T(f.tx,px(f.c[0],f.c[1]))}})});
+ P.layers.forEach(l=>{if(!l.vis||!lbl||!l.lbl)return;l.feats.forEach((f,i)=>{if(f.k==="p"&&on(f)&&(f.b[2]-f.b[0])*s>26){x.font=fnt(12);T(lab(l,f,i),px(f.c[0],f.c[1]))}})});
  if(pos){const q=px(pos[0],pos[1]),th=hd*Math.PI/180+V.r;
   if(gps&&gps.ac){x.fillStyle="rgba(0,121,193,.18)";x.beginPath();x.arc(q[0],q[1],Math.max(8,gps.ac*s),0,7);x.fill()}
   x.save();x.translate(q[0],q[1]);x.rotate(th);x.fillStyle="rgba(0,121,193,.3)";x.beginPath();x.moveTo(0,0);x.lineTo(-24,-44);x.quadraticCurveTo(0,-54,24,-44);x.fill();
@@ -262,6 +267,14 @@ function upd(){const l=LY(),n=l?l.feats.reduce((a,f,i)=>a+(f.k==="p"&&stat(l,i)=
  $("sp").innerHTML=l?n+" of "+t+" completed<i class=\"mini\"><b style=\"width:"+(t?100*n/t:0)+"%\"></b></i>":"";
  $("sx").textContent=cur?"E "+cur[0].toFixed(1)+"  N "+cur[1].toFixed(1)+(pos?"  Hdg "+((Math.round(hd)+360)%360)+"\u00b0":""):"";
  $("sc").textContent=V.set&&V.s>0?"1:"+(Math.round(3779.5/V.s/100)*100).toLocaleString()+(V.r?"  \u21bb"+Math.round(V.r*180/Math.PI%360)+"\u00b0":""):""}
+function attachLabels(){const tx=[];for(const l of P.layers)if(l.src==="dxf")for(const f of l.feats)if(f.k==="t"){if(/\^J| \u00b7 /.test(f.tx)){f.tx=f.tx.replace(/\^J| \u00b7 /g,"\n");f.a.Text=f.tx}if(f.box&&!f.tb){const xs=f.box.map(p=>p[0]),ys=f.box.map(p=>p[1]);f.tb=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}tx.push(f)}
+ if(!tx.length)return;
+ const frac=(f,t)=>{const bx=t.box;if(!bx)return inside(f,t.c[0],t.c[1])?1:0;let n=0;for(let i=0;i<7;i++)for(let j=0;j<3;j++){const u=(i+.5)/7,v=(j+.5)/3;if(inside(f,bx[0][0]+u*(bx[1][0]-bx[0][0])+v*(bx[3][0]-bx[0][0]),bx[0][1]+u*(bx[1][1]-bx[0][1])+v*(bx[3][1]-bx[0][1])))n++}return n/21};
+ for(const l of P.layers){if(l.src!=="dxf"||!l.hasP)continue;const ps=[];l.feats.forEach((f,i)=>{if(f.k==="p"&&f.a.Label===undefined)ps.push(f)});if(!ps.length)continue;
+  const own=new Map();for(const t of tx){const tb=t.tb||[t.c[0],t.c[1],t.c[0],t.c[1]],fr=[];for(const f of ps)if(tb[0]<=f.b[2]&&tb[2]>=f.b[0]&&tb[1]<=f.b[3]&&tb[3]>=f.b[1]){const q=frac(f,t);if(q>0)fr.push([q,f])}
+   fr.sort((x,y)=>y[0]-x[0]);if(fr.length&&fr[0][0]>=.5&&(fr.length<2||fr[0][0]-fr[1][0]>=.2)){const f=fr[0][1];(own.get(f)||own.set(f,[]).get(f)).push(t)}}
+  let any=false;for(const[f,ts]of own)if(ts.length===1){f.a.Label=ts[0].tx.split("\n").join(" \u00b7 ");any=true}
+  if(any){if(!l.fields.includes("Label"))l.fields.push("Label");if(!l.lbl)l.lbl="Label"}}}
 // ---------- hit testing ----------
 const inside=(f,e,n)=>{let c=false;for(const r of f.g)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>n)!==(b[1]>n)&&e<(b[0]-a[0])*(n-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 const dseg=(f,e,n)=>{let m=1/0;for(const r of f.g)for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((e-a[0])*dx+(n-a[1])*dy)/L)):0;m=Math.min(m,Math.hypot(e-a[0]-t*dx,n-a[1]-t*dy))}return m};
@@ -348,7 +361,7 @@ async function addFiles(files){const M={},low={};let nl=0;
  if(!nl){toast("No shapefile or DXF found. A shapefile needs .shp and .dbf (and .prj)");return}
  if(!P.fl){const f=P.layers.find(l=>l.hasP&&l.src==="shp")||P.layers.find(l=>l.hasP);if(f)P.fl=f.id}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(x){}
- findHere();render();fitAll();sv();toast(nl+" layer"+(nl>1?"s":"")+" added")}
+ attachLabels();findHere();render();fitAll();sv();toast(nl+" layer"+(nl>1?"s":"")+" added")}
 // ---------- GPS ----------
 function gpsStop(){if(gw!=null&&navigator.geolocation)navigator.geolocation.clearWatch(gw);gw=null;removeEventListener("deviceorientationabsolute",onOri,true);removeEventListener("deviceorientation",onOri,true);gpsOn=false;follow=false}
 function onOri(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;if(h==null)return;cmp=Math.round(h);if(!mv)hd=cmp;rr()}
@@ -424,7 +437,7 @@ addEventListener("resize",dirty);
  if(id&&PIDX.find(p=>p.id===id))s=await dbGet("p:"+id);
  if(!s&&PIDX.length){id=PIDX[0].id;s=await dbGet("p:"+id)}
  if(!s){const old=await dbGet("proj");id=newId();s=old&&old.P?old:{P:{layers:[],forms:{},crs:null,fl:null,wb:false},V:null};if(!s.P.name)s.P.name="My project";PIDX=[{id,n:s.P.name,u:Date.now()}]}
- PID=id;P=s.P;V=s.V||V;if(!P.name)P.name="My project";P.layers.forEach(l=>{if(!l.col)l.col=PAL[0]});await dbSet("cur",PID);await saveNow();
+ PID=id;P=s.P;V=s.V||V;if(!P.name)P.name="My project";P.layers.forEach(l=>{if(!l.col)l.col=PAL[0]});await dbSet("cur",PID);attachLabels();await saveNow();
  initMap();new ResizeObserver(dirty).observe($("mapbox"));render();draw();if(P.layers.length&&!V.set)fitAll();
  if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})})();
 
