@@ -147,11 +147,12 @@ function readDbf(u8,enc){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLe
  const rows=[];for(let i=0;i<n;i++){const b=hl+i*rl;if(u8[b]===0x2a){rows.push(null);continue}let c=b+1;const r={};
   for(const q of f){let v=td.decode(u8.subarray(c,c+q.l)).replace(/\0/g,"").trim();c+=q.l;if("NF".includes(q.t)&&v!==""&&!isNaN(+v))v=+v;r[q.n]=v}rows.push(r)}
  return{f:f.map(x=>x.n),rows}}
-function crsFromPrj(t){let m=/UTM[_ ]Zone[_ ](\d+)\s*([NS])?/i.exec(t);
+function crsFromPrj(t){const r=crs0(t);if(r)r.d=/Arc[_ ]?1960|Clarke[_ ]1880/i.test(t)?"arc1960":"wgs84";return r}
+function crs0(t){let m=/UTM[_ ]Zone[_ ](\d+)\s*([NS])?/i.exec(t);
  if(m)return{z:+m[1],s:(m[2]||"").toUpperCase()==="S"||/False_Northing",\s*10000000/i.test(t)};
  const cm=/Central_Meridian",\s*(-?[\d.]+)/i.exec(t),fn=/False_Northing",\s*([\d.]+)/i.exec(t);
  if(cm&&fn&&/Transverse_Mercator/i.test(t)&&/WGS_1984|WGS 84/i.test(t))return{z:Math.round((+cm[1]+183)/6),s:+fn[1]>0};return null}
-function ll2utm(lat,lon,z,south){const a=6378137,f=1/298.257223563,k0=.9996,n=f/(2-f),A=a/(1+n)*(1+n*n/4+n**4/64),
+function ll2utm(lat,lon,z,south,ea,ef){const a=ea||6378137,f=ef||1/298.257223563,k0=.9996,n=f/(2-f),A=a/(1+n)*(1+n*n/4+n**4/64),
  al=[n/2-2*n*n/3+5*n**3/16,13*n*n/48-3*n**3/5,61*n**3/240],l0=((z-1)*6-180+3)*Math.PI/180,p=lat*Math.PI/180,l=lon*Math.PI/180-l0,e=Math.sqrt(f*(2-f)),
  t=Math.sinh(Math.atanh(Math.sin(p))-e*Math.atanh(e*Math.sin(p))),xi=Math.atan2(t,Math.cos(l)),eta=Math.atanh(Math.sin(l)/Math.sqrt(1+t*t));
  let x=eta,y=xi;for(let j=1;j<=3;j++){x+=al[j-1]*Math.cos(2*j*xi)*Math.sinh(2*j*eta);y+=al[j-1]*Math.sin(2*j*xi)*Math.cosh(2*j*eta)}
@@ -200,7 +201,7 @@ const ST={none:"Not started",draft:"Draft",done:"Completed"},PAL=["#d35400","#29
 const O={roof:["GCI","Tiles","Thatch","Other"],wall:["Mud & wattle","Burnt brick","Timber","Other"],floors:["Rammed earth","Cement screed","Other"],cond:["Good","Fair","Poor"],tenure:["Customary","Mailo","Freehold","Leasehold"]};
 const IC={gps:'<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',locate:'<circle cx="12" cy="12" r="4"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',explore:'<path d="M5 3l14 7-6 2-2 7z"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',zoom:'<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',clear:'<path d="M5 5l14 14M19 5L5 19"/>',layers:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',table:'<rect x="3" y="5" width="18" height="14"/><path d="M3 10h18M9 5v14"/>',form:'<rect x="5" y="3" width="14" height="18"/><path d="M8 8h8M8 12h8M8 16h5"/>',check:'<path d="M4 12l5 5L20 6"/>',plus:'<path d="M12 4v16M4 12h16"/>',exp:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',reset:'<path d="M4 12a8 8 0 1 0 3-6M4 4v5h5"/>',follow:'<path d="M3 11l18-8-8 18-2-8z"/>',lock:'<rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',ruler:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',area:'<path d="M5 6l12-2 3 10-9 6-7-5z"/>',north:'<circle cx="12" cy="12" r="9"/><path d="M12 5l3 7h-6zM12 19v-3"/>'};
 let P={layers:[],forms:{},crs:null,fl:null,wb:false},V={cx:0,cy:0,s:1,r:0,set:false};
-let tab="map",tool="explore",ms=null,tbl=false,cp=false,fm=null,sel=null,pop=false,pos=null,hd=0,lbl=true,flt="all",bt=0,tl=null,follow=false,gpsOn=false,gpsMsg="",gps=null,cmp=null,gw=null,mv=false,cur=null,here=null,raf=0,tt,svT,lastR=0,W=0,H=0;
+let tab="map",tool="explore",ms=null,calm=false,tbl=false,cp=false,fm=null,sel=null,pop=false,pos=null,hd=0,lbl=true,flt="all",bt=0,tl=null,follow=false,gpsOn=false,gpsMsg="",gps=null,cmp=null,gw=null,mv=false,cur=null,here=null,raf=0,tt,svT,lastR=0,W=0,H=0;
 const blank=()=>({v:1,status:"none",serial:"",owner:"",phone:"",village:"",subcounty:"",parish:"",district:"",plot:"",tenure:"",interest:"",crops:[{name:"",desc:"",qty:""}],bld:[0,1,2].map(()=>({type:"",roof:"",wall:"",windows:"",door:"",floors:"",accom:"",cond:"",area:""})),oth:{fences:"",graves:"",tanks:"",others:""},svc:{electricity:false,telephone:false,water:false,road:false},desc:"",photo:false,signed:false});
 const LY=()=>P.layers.find(l=>l.id===P.fl);
 const key=(l,i)=>l.id+":"+i,FM=k=>P.forms[k]||(P.forms[k]=blank()),stat=(l,i)=>(P.forms[key(l,i)]||{}).status||"none";
@@ -316,6 +317,9 @@ function cpHtml(){const l=LY(),cnt=s=>l?l.feats.filter((f,i)=>f.k==="p"&&stat(l,
   ${L.hasP?`<label class="ck" style="margin:6px 0 0 30px;font-size:13px"><input type="radio" name="fl" data-t="fl" data-i="${i}"${L.id===P.fl?" checked":""}>Collect valuation forms on this layer</label>`:""}
   ${L.fields.length&&L.src==="shp"||L.hasP?`<label style="margin:6px 0 0 30px">Label by<select data-t="lbl" data-i="${i}"><option value="">(none)</option>${L.fields.map(k=>`<option${k===L.lbl?" selected":""}>${esc(k)}</option>`).join("")}</select></label>`:""}</div>`).join("")}
  <div class="tr0">Map</div><div class="tr1"><label class="ck" style="margin:0"><input type="checkbox" data-t="lbl0"${lbl?" checked":""}>Show labels</label></div><div class="tr1"><label class="ck" style="margin:0"><input type="checkbox" data-t="nf"${P.nf?" checked":""}>No fill (status shown on outline)</label></div><div class="tr1"><label class="ck" style="margin:0"><input type="checkbox" data-t="wb"${P.wb?" checked":""}>White map background</label></div>
+ <div class="tr0">Coordinate system</div><div class="tr1">${crsName(P.crs)}<br><button class="tbtn" style="margin-top:6px" data-a="crs">Change</button></div>
+ ${P.crs&&P.crs.d==="arc1960"?`<div class="tr1" style="font-size:13px">Arc 1960 to WGS 84 shift (metres), used for GPS<div style="display:flex;gap:6px;margin-top:4px">${["dx","dy","dz"].map(k=>`<label style="margin:0;flex:1">${k}<input type="number" step="any" data-t="dsh" data-f="${k}" value="${(P.dsh||DSH)[k]}"></label>`).join("")}</div></div>`:""}
+ <div class="tr1" style="font-size:13px">GPS calibration: ${P.cal?"offset "+P.cal[0].toFixed(2)+" E, "+P.cal[1].toFixed(2)+" N":"none"}<div style="display:flex;gap:6px;margin-top:6px"><button class="tbtn" data-a="calib"${gps?"":" disabled"}>Calibrate on a point</button><button class="tbtn" data-a="calclr"${P.cal?"":" disabled"}>Clear</button></div></div>
  ${l?`<div class="tr0">Progress (${esc(l.name)})</div><div class="lg2">${sw("none")}Not started (${cnt("none")})</div><div class="lg2">${sw("draft")}Draft (${cnt("draft")})</div><div class="lg2">${sw("done")}Completed (${cnt("done")})</div>`:""}</div></div>`}
 const F=(p,l,o,t)=>{const v=g(FM(fk()),p),val=v==null?"":v;return `<label>${l}${o?`<select data-p="${p}"><option value=""></option>${o.map(x=>`<option${x===val?" selected":""}>${esc(x)}</option>`).join("")}</select>`:`<input data-p="${p}" type="${t||"text"}" value="${esc(val)}">`}</label>`};
 const CK=(p,l)=>`<label class="ck"><input type="checkbox" data-p="${p}"${g(FM(fk()),p)?" checked":""}>${l}</label>`;
@@ -352,15 +356,15 @@ async function addFiles(files){const M={},low={};let nl=0;
   if(/\.json$/i.test(nm)){try{restore(JSON.parse(new TextDecoder().decode(buf)))}catch(x){toast("Could not read the backup file")}return}
   if(/\.zip$/i.test(nm)){try{const z=await unzip(buf);for(const k in z)M[k]=z[k]}catch(x){toast("Could not open "+nm+" as a zip")}}else M[nm]=new Uint8Array(buf)}
  for(const k in M)low[k.toLowerCase()]=k;const get=(b,e)=>M[low[(b+e).toLowerCase()]];
- const ask=()=>{if(P.crs)return;const s=prompt("Coordinate system of this file: UTM zone and hemisphere (for example 36S or 36N)","36S"),m=s&&/(\d+)\s*([NS])/i.exec(s);if(m)P.crs={z:+m[1],s:m[2].toUpperCase()==="S"}};
+ const ask=async()=>{if(P.crs)return;const c=await pickCrs();if(c)P.crs=c};
  const push=L=>{L.col=PAL[P.layers.length%PAL.length];P.layers.push(L);nl++};
  for(const k of Object.keys(M)){
   if(/\.shp$/i.test(k)){const b=k.slice(0,-4),dbf=get(b,".dbf");if(!dbf){toast("Missing .dbf for "+k.split("/").pop());continue}
    let enc="utf-8";const cpg=get(b,".cpg");if(cpg){enc=new TextDecoder().decode(cpg).trim();if(/^\d+$/.test(enc))enc="windows-"+enc}
    const sh=readShp(M[k]),d=readDbf(dbf,enc),prj=get(b,".prj");let cr=null;if(prj)cr=crsFromPrj(new TextDecoder().decode(prj));
-   if(cr){if(!P.crs)P.crs=cr;else if(P.crs.z!==cr.z||P.crs.s!==cr.s)toast("This layer uses a different UTM zone, so it may not line up")}else if(!P.crs)ask();
+   if(cr){if(!P.crs)P.crs=cr;else if(P.crs.z!==cr.z||P.crs.s!==cr.s||(P.crs.d||"wgs84")!==(cr.d||"wgs84"))toast("This layer uses a different zone or datum, so it may not line up")}else if(!P.crs)await ask();
    const feats=[];sh.forEach((s,i)=>{if(s)feats.push({...s,a:d.rows[i]||{}})});push(mkLayer(k.split("/").pop().replace(/\.shp$/i,""),"shp",feats,d.f))}
-  else if(/\.dxf$/i.test(k)){ask();const r=readDxf(new TextDecoder().decode(M[k])),sk=Object.keys(r.skip);
+  else if(/\.dxf$/i.test(k)){await ask();const r=readDxf(new TextDecoder().decode(M[k])),sk=Object.keys(r.skip);
    for(const ln in r.lay){const fs=r.lay[ln];fs.forEach(f=>{f.a={CAD_layer:ln}});const L=mkLayer(ln,"dxf",fs,["CAD_layer"]);L.lbl=null;push(L)}
    if(sk.length)toast("Skipped unsupported CAD items: "+sk.join(", "))}}
  if(!nl){toast("No shapefile or DXF found. A shapefile needs .shp and .dbf (and .prj)");return}
@@ -376,8 +380,8 @@ async function toggleGps(){
  gpsOn=true;gps=null;cmp=null;gpsMsg="Asking for location..."+(isSecureContext?"":" (page is not HTTPS)");render();
  try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")toast("Compass permission was denied")}}catch(x){}
  addEventListener("deviceorientationabsolute",onOri,true);addEventListener("deviceorientation",onOri,true);
- gw=navigator.geolocation.watchPosition(p=>{const c=p.coords,cr=P.crs||{z:Math.floor((c.longitude+180)/6)+1,s:c.latitude<0};
-  pos=ll2utm(c.latitude,c.longitude,cr.z,cr.s);cur=pos;gps={la:c.latitude,lo:c.longitude,ac:c.accuracy};gpsMsg="";mv=c.speed!=null&&c.speed>1&&c.heading!=null&&!isNaN(c.heading);if(mv)hd=c.heading;
+ gw=navigator.geolocation.watchPosition(p=>{const c=p.coords;
+  pos=toProj(c.latitude,c.longitude);cur=pos;gps={la:c.latitude,lo:c.longitude,ac:c.accuracy,raw:toProj(c.latitude,c.longitude,1)};gpsMsg="";mv=c.speed!=null&&c.speed>1&&c.heading!=null&&!isNaN(c.heading);if(mv)hd=c.heading;
   if(!V.set||!P.layers.length){V.cx=pos[0];V.cy=pos[1];V.s=Math.max(V.s,2);V.set=true}
   findHere();if(follow){V.cx=pos[0];V.cy=pos[1]}rr()},
   er=>{gpsMsg=({1:"Location permission denied. Allow it in the browser's site settings.",2:"Position unavailable. Try again outdoors.",3:"Timed out waiting for a GPS fix."}[er.code]||er.message);gpsOn=false;render()},{enableHighAccuracy:true,maximumAge:1000,timeout:30000})}
@@ -397,8 +401,16 @@ function initMap(){const c=$("map");c.style.touchAction="none";
  c.addEventListener("wheel",e=>{e.preventDefault();const r=c.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,a=unproj(sx,sy);
   if(e.shiftKey||e.altKey){if(!P.lockR)V.r+=e.deltaY*.003}else V.s=Math.max(.005,Math.min(500,V.s*Math.exp(-e.deltaY*.0015)));anchor(a[0],a[1],sx,sy);V.set=true;dirty();sv()},{passive:false})}
 function zoomBy(k){const a=[V.cx,V.cy];V.s=Math.max(.005,Math.min(500,V.s*k));V.cx=a[0];V.cy=a[1];dirty();sv()}
+const DSH={dx:-160,dy:-6,dz:-302};
+const CRSL=[["WGS 84 / UTM 36S",36,1,"wgs84",32736],["WGS 84 / UTM 36N",36,0,"wgs84",32636],["Arc 1960 / UTM 36S",36,1,"arc1960",21036],["Arc 1960 / UTM 36N",36,0,"arc1960",21096],["WGS 84 / UTM 35S",35,1,"wgs84",32735],["WGS 84 / UTM 35N",35,0,"wgs84",32635],["Arc 1960 / UTM 35S",35,1,"arc1960",21035],["Arc 1960 / UTM 35N",35,0,"arc1960",21095]];
+const crsName=c=>{if(!c)return"Not set";const r=CRSL.find(x=>x[1]===c.z&&!!x[2]===!!c.s&&x[3]===(c.d||"wgs84"));return r?r[0]+" (EPSG:"+r[4]+")":"UTM zone "+c.z+(c.s?"S":"N")};
+function wgs2arc(lat,lon,sh){const r=Math.PI/180,f1=1/298.257223563,e1=f1*(2-f1),p=lat*r,l=lon*r,N=6378137/Math.sqrt(1-e1*Math.sin(p)**2),X=N*Math.cos(p)*Math.cos(l)-sh.dx,Y=N*Math.cos(p)*Math.sin(l)-sh.dy,Z=N*(1-e1)*Math.sin(p)-sh.dz,f2=1/293.465,e2=f2*(2-f2),q=Math.hypot(X,Y);let ph=Math.atan2(Z,q*(1-e2));for(let i=0;i<6;i++){const n=6378249.145/Math.sqrt(1-e2*Math.sin(ph)**2);ph=Math.atan2(Z+e2*n*Math.sin(ph),q)}return[ph/r,Math.atan2(Y,X)/r]}
+function toProj(lat,lon,raw){const cr=P.crs||{z:Math.floor((lon+180)/6)+1,s:lat<0};let r;if(cr.d==="arc1960"){const q=wgs2arc(lat,lon,P.dsh||DSH);r=ll2utm(q[0],q[1],cr.z,cr.s,6378249.145,1/293.465)}else r=ll2utm(lat,lon,cr.z,cr.s);const c=!raw&&P.cal?P.cal:[0,0];return[r[0]+c[0],r[1]+c[1]]}
+function pickCrs(){return new Promise(res=>{const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:200;background:var(--bg);color:var(--ink);overflow:auto;padding:14px;max-width:560px;margin:0 auto";
+ d.innerHTML='<b style="font-size:16px">Coordinate system of this file</b><p class="mut">The file does not say. Choose the system your coordinates are in.</p>'+CRSL.map((c,i)=>'<button class="tbtn" style="display:block;width:100%;margin-bottom:8px;text-align:left" data-c="'+i+'">'+c[0]+' <span class="mut">EPSG:'+c[4]+'</span></button>').join("")+'<button class="tbtn" style="width:100%" data-c="x">Cancel</button>';
+ d.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;d.remove();const c=CRSL[+b.dataset.c];res(c?{z:c[1],s:!!c[2],d:c[3]}:null)});document.body.appendChild(d)})}
 const fd=m=>m>=1000?(m/1000).toFixed(3)+" km":m.toFixed(2)+" m";
-function snapPt(){const tol=14/V.s,cx=V.cx,cy=V.cy;let b=null,bd=tol;for(const l of P.layers){if(!l.vis)continue;for(const f of l.feats){if(f.k==="t"||f.b[0]-tol>cx||f.b[2]+tol<cx||f.b[1]-tol>cy||f.b[3]+tol<cy)continue;for(const r of f.g)for(const p of r){const d=Math.hypot(p[0]-cx,p[1]-cy);if(d<bd){bd=d;b=p}}}}return b}
+function snapPt(cx,cy){cx=cx==null?V.cx:cx;cy=cy==null?V.cy:cy;const tol=14/V.s;let b=null,bd=tol;for(const l of P.layers){if(!l.vis)continue;for(const f of l.feats){if(f.k==="t"||f.b[0]-tol>cx||f.b[2]+tol<cx||f.b[1]-tol>cy||f.b[3]+tol<cy)continue;for(const r of f.g)for(const p of r){const d=Math.hypot(p[0]-cx,p[1]-cy);if(d<bd){bd=d;b=p}}}}return b}
 const mpt=()=>{const q=snapPt();return q?[q[0],q[1]]:[V.cx,V.cy]};
 function mres(){const p=ms.p,n=p.length;let d=0;for(let i=1;i<n;i++)d+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);let h="";
  if(ms.m==="d")h=n<2?"Place at least two points":"Distance <b>"+fd(d)+"</b>";
@@ -406,6 +418,7 @@ function mres(){const p=ms.p,n=p.length;let d=0;for(let i=1;i<n;i++)d+=Math.hypo
  else{let a=0;const pm=d+Math.hypot(p[0][0]-p[n-1][0],p[0][1]-p[n-1][1]);for(let i=0;i<n;i++){const q=p[(i+1)%n];a+=p[i][0]*q[1]-q[0]*p[i][1]}a=Math.abs(a/2);h="Area <b>"+a.toFixed(1)+" m\u00b2</b> \u00b7 "+(a/1e4).toFixed(4)+" ha \u00b7 "+(a/4046.8564224).toFixed(4)+" ac<br>Perimeter <b>"+fd(pm)+"</b>"}
  return h+"<br><span class=\"mut\">"+n+" point"+(n===1?"":"s")+" \u00b7 grid measurement in the project CRS</span>"}
 function tap(sx,sy){if(ms)return;const[e,n]=unproj(sx,sy);cur=[e,n];
+ if(calm){calm=false;const q=snapPt(e,n)||[e,n];if(gps&&gps.raw){P.cal=[q[0]-gps.raw[0],q[1]-gps.raw[1]];pos=[q[0],q[1]];findHere();sv();toast("GPS calibrated: offset "+P.cal[0].toFixed(2)+" E, "+P.cal[1].toFixed(2)+" N")}else toast("Start My GPS first, then calibrate");render();return}
  if(tool==="locate"){if(pos){const dx=e-pos[0],dy=n-pos[1];if(Math.hypot(dx,dy)>1)hd=(Math.atan2(dx,dy)*180/Math.PI+360)%360}gps=null;pos=[e,n];findHere();render();return}
  sel=hit(e,n);pop=!!sel;render()}
 // ---------- events ----------
@@ -415,7 +428,7 @@ document.addEventListener("change",e=>{const t=e.target,p=t.dataset&&t.dataset.p
  else if(t.id==="fi"){const fs=[...t.files];t.value="";if(fs.length)addFiles(fs)}
  else if(t.id==="flt"){flt=t.value;render()}else if(t.id==="tsel"){tl=+t.value;render()}
  else if(t.dataset&&t.dataset.t){const k=t.dataset.t,i=+t.dataset.i;
-  if(k==="vis"){P.layers[i].vis=t.checked;findHere()}else if(k==="fl"){P.fl=P.layers[i].id;findHere()}else if(k==="lbl"){P.layers[i].lbl=t.value||null}else if(k==="lbl0")lbl=t.checked;else if(k==="wb")P.wb=t.checked;else if(k==="nf")P.nf=t.checked;
+  if(k==="vis"){P.layers[i].vis=t.checked;findHere()}else if(k==="fl"){P.fl=P.layers[i].id;findHere()}else if(k==="lbl"){P.layers[i].lbl=t.value||null}else if(k==="lbl0")lbl=t.checked;else if(k==="wb")P.wb=t.checked;else if(k==="nf")P.nf=t.checked;else if(k==="dsh"){P.dsh=P.dsh||Object.assign({},DSH);P.dsh[t.dataset.f]=+t.value||0}
   sv();render()}});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a||a.disabled)return;const k=a.dataset.a,i=+a.dataset.i;
  if(k==="tab")tab=a.dataset.v;else if(k==="tool_locate")tool="locate";else if(k==="tool_explore")tool="explore";
@@ -424,6 +437,9 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a
  else if(k==="mdist"||k==="marea"){const m=k==="mdist"?"d":"a";ms=ms&&ms.m===m?null:{m,p:[]};pop=false}
  else if(k==="madd")ms.p.push(mpt());else if(k==="mgps"){if(pos)ms.p.push([pos[0],pos[1]])}
  else if(k==="mundo")ms.p.pop();else if(k==="mclear")ms.p=[];else if(k==="mexit")ms=null;
+ else if(k==="crs"){pickCrs().then(c=>{if(c){P.crs=c;sv();render();toast("Coordinate system set to "+crsName(c))}});return}
+ else if(k==="calib"){calm=true;cp=false;toast("Tap the map point you are standing on")}
+ else if(k==="calclr"){P.cal=null;sv()}
  else if(k==="pj")pj=!pj
  else if(k==="newp"){newProject();return}else if(k==="saveas"){saveAs();return}
  else if(k==="pjopen"){openProject(a.dataset.id);return}else if(k==="pjren"){renameProject(a.dataset.id);return}else if(k==="pjdel"){deleteProject(a.dataset.id);return}
