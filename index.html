@@ -242,10 +242,10 @@ function draw(){const c=$("map");if(!c)return;const dpr=window.devicePixelRatio|
  const cr=Math.cos(V.r),sr=Math.sin(V.r),s=V.s,hw=W/2,hh=H/2,px=(e,n)=>[hw+s*((e-V.cx)*cr+(n-V.cy)*sr),hh+s*((e-V.cx)*sr-(n-V.cy)*cr)];
  const on=f=>{const q=px(f.c[0],f.c[1]),rd=Math.hypot(f.b[2]-f.b[0],f.b[3]-f.b[1])*s/2+6;return q[0]>-rd&&q[0]<W+rd&&q[1]>-rd&&q[1]<H+rd};
  const path=(gg,cl)=>{for(const r of gg){r.forEach((p,i)=>{const q=px(p[0],p[1]);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});if(cl)x.closePath()}};
- const FL=LY();x.lineJoin="round";x.lineCap="round";
+ drawTiles(x,px);const FL=LY();x.lineJoin="round";x.lineCap="round";
  P.layers.forEach((l,li)=>{if(!l.vis)return;const isF=l===FL;
   l.feats.forEach((f,i)=>{if(f.k==="t"||!on(f))return;
-   if(f.k==="p"){x.beginPath();path(f.g,true);const st=isF?stat(l,i):"none",hl=isF&&P.nf&&st!=="none";if(isF&&!P.nf){x.fillStyle=C(st);x.fill("evenodd")}x.strokeStyle=hl?C(st):isF?stk:l.col;x.lineWidth=hl?3:isF?1.2:1.4;x.stroke()}
+   if(f.k==="p"){x.beginPath();path(f.g,true);const st=isF?stat(l,i):"none",hl=isF&&P.nf&&st!=="none";if(isF&&!P.nf){x.fillStyle=C(st);x.globalAlpha=P.bm?.4:1;x.fill("evenodd");x.globalAlpha=1}x.strokeStyle=hl?C(st):isF?stk:l.col;x.lineWidth=hl?3:isF?1.2:1.4;x.stroke()}
    else if(f.k==="l"){x.beginPath();path(f.g,false);x.strokeStyle=l.col;x.lineWidth=1.4;x.stroke()}
    else{x.fillStyle=l.col;for(const p of f.g[0]){const q=px(p[0],p[1]);x.beginPath();x.arc(q[0],q[1],3,0,7);x.fill()}}});
  });
@@ -264,6 +264,7 @@ function draw(){const c=$("map");if(!c)return;const dpr=window.devicePixelRatio|
   if(gps&&gps.ac){x.fillStyle="rgba(0,121,193,.18)";x.beginPath();x.arc(q[0],q[1],Math.max(8,gps.ac*s),0,7);x.fill()}
   x.save();x.translate(q[0],q[1]);x.rotate(th);x.fillStyle="rgba(0,121,193,.3)";x.beginPath();x.moveTo(0,0);x.lineTo(-24,-44);x.quadraticCurveTo(0,-54,24,-44);x.fill();
   x.fillStyle="#0079c1";x.strokeStyle="#fff";x.lineWidth=1.5;x.beginPath();x.moveTo(0,-12);x.lineTo(9,10);x.lineTo(0,5);x.lineTo(-9,10);x.closePath();x.fill();x.stroke();x.restore()}
+ if(P.bm&&P.crs){x.font="10px sans-serif";x.textAlign="right";x.textBaseline="bottom";x.lineWidth=3;x.strokeStyle="#fff";x.fillStyle="#222";const at_=BMA[P.bm][0];x.strokeText(at_,W-4,H-3);x.fillText(at_,W-4,H-3)}
  $("na").style.transform="rotate("+V.r+"rad)";
  const raw=90/s,p10=Math.pow(10,Math.floor(Math.log10(raw))),nice=[1,2,5,10].map(v=>v*p10).filter(v=>v<=raw).pop(),el=$("sbar");
  if(el){el.style.width=(nice*s)+"px";el.setAttribute("data-l",nice>=1000?nice/1000+" km":nice+" m")}
@@ -317,6 +318,7 @@ function cpHtml(){const l=LY(),cnt=s=>l?l.feats.filter((f,i)=>f.k==="p"&&stat(l,
   ${L.hasP?`<label class="ck" style="margin:6px 0 0 30px;font-size:13px"><input type="radio" name="fl" data-t="fl" data-i="${i}"${L.id===P.fl?" checked":""}>Collect valuation forms on this layer</label>`:""}
   ${L.fields.length&&L.src==="shp"||L.hasP?`<label style="margin:6px 0 0 30px">Label by<select data-t="lbl" data-i="${i}"><option value="">(none)</option>${L.fields.map(k=>`<option${k===L.lbl?" selected":""}>${esc(k)}</option>`).join("")}</select></label>`:""}</div>`).join("")}
  <div class="tr0">Map</div><div class="tr1"><label class="ck" style="margin:0"><input type="checkbox" data-t="lbl0"${lbl?" checked":""}>Show labels</label></div><div class="tr1"><label class="ck" style="margin:0"><input type="checkbox" data-t="nf"${P.nf?" checked":""}>No fill (status shown on outline)</label></div><div class="tr1"><label class="ck" style="margin:0"><input type="checkbox" data-t="wb"${P.wb?" checked":""}>White map background</label></div>
+ <div class="tr0">Basemap</div><div class="tr1">${[["","None"],["osm","OpenStreetMap"],["esri","Esri World Imagery"]].map(([v,t])=>`<label class="ck" style="margin:0 0 6px"><input type="radio" name="bm" data-t="bm" data-v="${v}"${(P.bm||"")===v?" checked":""}>${t}</label>`).join("")}${P.crs?"":`<div class="mut" style="font-size:12px">Load a layer or set the coordinate system first.</div>`}<label style="margin:6px 0 0;font-size:12px">Esri access token (optional)<input data-t="ekey" value="${esc(ekey())}"></label></div>
  <div class="tr0">Coordinate system</div><div class="tr1">${crsName(P.crs)}<br><button class="tbtn" style="margin-top:6px" data-a="crs">Change</button></div>
  ${P.crs&&P.crs.d==="arc1960"?`<div class="tr1" style="font-size:13px">Arc 1960 to WGS 84 shift (metres), used for GPS<div style="display:flex;gap:6px;margin-top:4px">${["dx","dy","dz"].map(k=>`<label style="margin:0;flex:1">${k}<input type="number" step="any" data-t="dsh" data-f="${k}" value="${(P.dsh||DSH)[k]}"></label>`).join("")}</div></div>`:""}
  <div class="tr1" style="font-size:13px">GPS calibration: ${P.cal?"offset "+P.cal[0].toFixed(2)+" E, "+P.cal[1].toFixed(2)+" N":"none"}<div style="display:flex;gap:6px;margin-top:6px"><button class="tbtn" data-a="calib"${gps?"":" disabled"}>Calibrate on a point</button><button class="tbtn" data-a="calclr"${P.cal?"":" disabled"}>Clear</button></div></div>
@@ -409,6 +411,26 @@ function toProj(lat,lon,raw){const cr=P.crs||{z:Math.floor((lon+180)/6)+1,s:lat<
 function pickCrs(){return new Promise(res=>{const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:200;background:var(--bg);color:var(--ink);overflow:auto;padding:14px;max-width:560px;margin:0 auto";
  d.innerHTML='<b style="font-size:16px">Coordinate system of this file</b><p class="mut">The file does not say. Choose the system your coordinates are in.</p>'+CRSL.map((c,i)=>'<button class="tbtn" style="display:block;width:100%;margin-bottom:8px;text-align:left" data-c="'+i+'">'+c[0]+' <span class="mut">EPSG:'+c[4]+'</span></button>').join("")+'<button class="tbtn" style="width:100%" data-c="x">Cancel</button>';
  d.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;d.remove();const c=CRSL[+b.dataset.c];res(c?{z:c[1],s:!!c[2],d:c[3]}:null)});document.body.appendChild(d)})}
+function utm2ll(E,N,z,south,a,f){const k0=.9996,n=f/(2-f),A=a/(1+n)*(1+n*n/4+n**4/64),be=[n/2-2*n*n/3+37*n**3/96,n*n/48+n**3/15,17*n**3/480],dl=[2*n-2*n*n/3-2*n**3,7*n*n/3-8*n**3/5,56*n**3/15],xi=(south?N-1e7:N)/(k0*A),eta=(E-5e5)/(k0*A);let xp=xi,ep=eta;
+ for(let j=1;j<=3;j++){xp-=be[j-1]*Math.sin(2*j*xi)*Math.cosh(2*j*eta);ep-=be[j-1]*Math.cos(2*j*xi)*Math.sinh(2*j*eta)}
+ const chi=Math.asin(Math.sin(xp)/Math.cosh(ep));let ph=chi;for(let j=1;j<=3;j++)ph+=dl[j-1]*Math.sin(2*j*chi);
+ return[ph*180/Math.PI,(((z-1)*6-180+3)*Math.PI/180+Math.atan2(Math.sinh(ep),Math.cos(xp)))*180/Math.PI]}
+function arc2wgs(lat,lon,sh){const r=Math.PI/180,f1=1/293.465,e1=f1*(2-f1),p=lat*r,l=lon*r,N=6378249.145/Math.sqrt(1-e1*Math.sin(p)**2),X=N*Math.cos(p)*Math.cos(l)+sh.dx,Y=N*Math.cos(p)*Math.sin(l)+sh.dy,Z=N*(1-e1)*Math.sin(p)+sh.dz,f2=1/298.257223563,e2=f2*(2-f2),q=Math.hypot(X,Y);let ph=Math.atan2(Z,q*(1-e2));for(let i=0;i<6;i++){const n=6378137/Math.sqrt(1-e2*Math.sin(ph)**2);ph=Math.atan2(Z+e2*n*Math.sin(ph),q)}return[ph/r,Math.atan2(Y,X)/r]}
+function fromProj(e,n){const c=P.crs;if(!c)return null;if(c.d==="arc1960"){const q=utm2ll(e,n,c.z,c.s,6378249.145,1/293.465);return arc2wgs(q[0],q[1],P.dsh||DSH)}return utm2ll(e,n,c.z,c.s,6378137,1/298.257223563)}
+const BMA={osm:["\u00a9 OpenStreetMap contributors",19],esri:["Esri, Maxar, Earthstar Geographics, and the GIS User Community",18]},tc=new Map();
+const ekey=()=>{try{return localStorage.getItem("navplus-esrikey")||""}catch(e){return""}};
+function tileUrl(b,z,x,y){if(b==="osm")return"https://tile.openstreetmap.org/"+z+"/"+x+"/"+y+".png";const k=ekey();return k?"https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/"+z+"/"+y+"/"+x+"?token="+encodeURIComponent(k):"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"+z+"/"+y+"/"+x}
+function tileImg(k,u){let i=tc.get(k);if(i)return i;i=new Image();i.onload=()=>{i.ok=1;dirty()};i.onerror=()=>{i.bad=1};i.src=u;tc.set(k,i);if(tc.size>300)tc.delete(tc.keys().next().value);return i}
+function drawTiles(x,px){const b=P.bm;if(!b||!P.crs)return;const ce=fromProj(V.cx,V.cy);if(!ce)return;const R=Math.PI/180;
+ let z=Math.max(2,Math.min(BMA[b][1],Math.round(Math.log2(156543.03*Math.cos(ce[0]*R)*V.s)))),x0,x1,y0,y1;
+ const cs=[[0,0],[W,0],[0,H],[W,H]].map(q=>{const w=unproj(q[0],q[1]);return fromProj(w[0],w[1])});
+ for(;;){const n=2**z,tx=l=>(l+180)/360*n,ty=l=>(1-Math.asinh(Math.tan(l*R))/Math.PI)/2*n,xs=cs.map(c=>tx(c[1])),ys=cs.map(c=>ty(c[0]));
+  x0=Math.floor(Math.min(...xs));x1=Math.floor(Math.max(...xs));y0=Math.floor(Math.min(...ys));y1=Math.floor(Math.max(...ys));if((x1-x0+1)*(y1-y0+1)<=90||z<=2)break;z--}
+ const n=2**z,lo=i=>i/n*360-180,la=j=>Math.atan(Math.sinh(Math.PI*(1-2*j/n)))/R,at=(j,i)=>{const t=toProj(la(j),lo(i),1);return px(t[0],t[1])};
+ for(let xi=x0;xi<=x1;xi++)for(let yi=y0;yi<=y1;yi++){const q0=at(yi,xi),q1=at(yi,xi+1),q2=at(yi+1,xi),q3=[q1[0]+q2[0]-q0[0],q1[1]+q2[1]-q0[1]];
+  if(Math.max(q0[0],q1[0],q2[0],q3[0])<0||Math.min(q0[0],q1[0],q2[0],q3[0])>W||Math.max(q0[1],q1[1],q2[1],q3[1])<0||Math.min(q0[1],q1[1],q2[1],q3[1])>H)continue;
+  const im=tileImg(b+z+"/"+xi+"/"+yi,tileUrl(b,z,xi,yi));if(!im.ok)continue;
+  x.save();x.transform((q1[0]-q0[0])/256,(q1[1]-q0[1])/256,(q2[0]-q0[0])/256,(q2[1]-q0[1])/256,q0[0],q0[1]);x.drawImage(im,0,0,256.8,256.8);x.restore()}}
 const fd=m=>m>=1000?(m/1000).toFixed(3)+" km":m.toFixed(2)+" m";
 function snapPt(cx,cy){cx=cx==null?V.cx:cx;cy=cy==null?V.cy:cy;const tol=14/V.s;let b=null,bd=tol;for(const l of P.layers){if(!l.vis)continue;for(const f of l.feats){if(f.k==="t"||f.b[0]-tol>cx||f.b[2]+tol<cx||f.b[1]-tol>cy||f.b[3]+tol<cy)continue;for(const r of f.g)for(const p of r){const d=Math.hypot(p[0]-cx,p[1]-cy);if(d<bd){bd=d;b=p}}}}return b}
 const mpt=()=>{const q=snapPt();return q?[q[0],q[1]]:[V.cx,V.cy]};
@@ -428,7 +450,7 @@ document.addEventListener("change",e=>{const t=e.target,p=t.dataset&&t.dataset.p
  else if(t.id==="fi"){const fs=[...t.files];t.value="";if(fs.length)addFiles(fs)}
  else if(t.id==="flt"){flt=t.value;render()}else if(t.id==="tsel"){tl=+t.value;render()}
  else if(t.dataset&&t.dataset.t){const k=t.dataset.t,i=+t.dataset.i;
-  if(k==="vis"){P.layers[i].vis=t.checked;findHere()}else if(k==="fl"){P.fl=P.layers[i].id;findHere()}else if(k==="lbl"){P.layers[i].lbl=t.value||null}else if(k==="lbl0")lbl=t.checked;else if(k==="wb")P.wb=t.checked;else if(k==="nf")P.nf=t.checked;else if(k==="dsh"){P.dsh=P.dsh||Object.assign({},DSH);P.dsh[t.dataset.f]=+t.value||0}
+  if(k==="vis"){P.layers[i].vis=t.checked;findHere()}else if(k==="fl"){P.fl=P.layers[i].id;findHere()}else if(k==="lbl"){P.layers[i].lbl=t.value||null}else if(k==="lbl0")lbl=t.checked;else if(k==="wb")P.wb=t.checked;else if(k==="nf")P.nf=t.checked;else if(k==="bm")P.bm=t.dataset.v||null;else if(k==="ekey"){try{localStorage.setItem("navplus-esrikey",t.value.trim())}catch(x){}tc.clear()}else if(k==="dsh"){P.dsh=P.dsh||Object.assign({},DSH);P.dsh[t.dataset.f]=+t.value||0}
   sv();render()}});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a||a.disabled)return;const k=a.dataset.a,i=+a.dataset.i;
  if(k==="tab")tab=a.dataset.v;else if(k==="tool_locate")tool="locate";else if(k==="tool_explore")tool="explore";
