@@ -117,7 +117,7 @@ tr[data-a]{cursor:pointer}
 <div id="app">
 <div class="ttl"><b id="tt">Navigator Plus+</b></div>
 <div id="rb"></div>
-<div class="work" id="work"><div class="mapbox" id="mapbox"><canvas id="map"></canvas><div class="sbar" id="sbar"></div><svg class="na" id="na" viewBox="0 0 24 32" data-a="north"><path d="M12 1l7 19-7-5-7 5z" fill="var(--ink)"/><text x="12" y="31" text-anchor="middle" font-size="9" fill="var(--ink)">N</text></svg><div class="zb"><button data-a="zin" aria-label="Zoom in">+</button><button data-a="zout" aria-label="Zoom out">−</button></div><div id="ov"></div><div id="pw"></div></div><div id="tpw"></div><div id="cpw"></div><div id="pjw"></div><div id="fmw"></div></div>
+<div class="work" id="work"><div class="mapbox" id="mapbox"><canvas id="map"></canvas><div class="sbar" id="sbar"></div><svg class="na" id="na" viewBox="0 0 24 32" data-a="north"><path d="M12 1l7 19-7-5-7 5z" fill="var(--ink)"/><text x="12" y="31" text-anchor="middle" font-size="9" fill="var(--ink)">N</text></svg><div class="zb"><button data-a="zin" aria-label="Zoom in">+</button><button data-a="zout" aria-label="Zoom out">−</button></div><div id="ov"></div><div id="pw"></div></div><div id="tpw"></div><div id="cpw"></div><div id="pjw"></div><div id="uw"></div><div id="fmw"></div></div>
 <div class="sb"><span id="sc"></span><span id="sx"></span><span id="sp"></span></div>
 <div id="toast"></div>
 <input type="file" id="fi" multiple hidden>
@@ -199,11 +199,19 @@ const g=(o,p)=>p.split(".").reduce((a,k)=>a==null?a:a[k],o);
 const setp=(o,p,v)=>{const k=p.split("."),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
 const ST={none:"Not started",draft:"Draft",done:"Completed"},PAL=["#d35400","#2980b9","#8e44ad","#16a085","#c0392b","#7f8c8d"];
 const O={roof:["GCI","Tiles","Thatch","Other"],wall:["Mud & wattle","Burnt brick","Timber","Other"],floors:["Rammed earth","Cement screed","Other"],cond:["Good","Fair","Poor"],tenure:["Customary","Mailo","Freehold","Leasehold"]};
-const IC={gps:'<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',locate:'<circle cx="12" cy="12" r="4"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',explore:'<path d="M5 3l14 7-6 2-2 7z"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',zoom:'<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',clear:'<path d="M5 5l14 14M19 5L5 19"/>',layers:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',table:'<rect x="3" y="5" width="18" height="14"/><path d="M3 10h18M9 5v14"/>',form:'<rect x="5" y="3" width="14" height="18"/><path d="M8 8h8M8 12h8M8 16h5"/>',check:'<path d="M4 12l5 5L20 6"/>',plus:'<path d="M12 4v16M4 12h16"/>',exp:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',reset:'<path d="M4 12a8 8 0 1 0 3-6M4 4v5h5"/>',follow:'<path d="M3 11l18-8-8 18-2-8z"/>',lock:'<rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',ruler:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',area:'<path d="M5 6l12-2 3 10-9 6-7-5z"/>',north:'<circle cx="12" cy="12" r="9"/><path d="M12 5l3 7h-6zM12 19v-3"/>'};
+const IC={gps:'<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',locate:'<circle cx="12" cy="12" r="4"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',explore:'<path d="M5 3l14 7-6 2-2 7z"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',zoom:'<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',clear:'<path d="M5 5l14 14M19 5L5 19"/>',layers:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',table:'<rect x="3" y="5" width="18" height="14"/><path d="M3 10h18M9 5v14"/>',form:'<rect x="5" y="3" width="14" height="18"/><path d="M8 8h8M8 12h8M8 16h5"/>',check:'<path d="M4 12l5 5L20 6"/>',plus:'<path d="M12 4v16M4 12h16"/>',exp:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',reset:'<path d="M4 12a8 8 0 1 0 3-6M4 4v5h5"/>',follow:'<path d="M3 11l18-8-8 18-2-8z"/>',lock:'<rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',ruler:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',area:'<path d="M5 6l12-2 3 10-9 6-7-5z"/>',units:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',north:'<circle cx="12" cy="12" r="9"/><path d="M12 5l3 7h-6zM12 19v-3"/>'};
 let P={layers:[],forms:{},crs:null,fl:null,wb:false},V={cx:0,cy:0,s:1,r:0,set:false};
 let tab="map",tool="explore",ms=null,calm=false,tbl=false,cp=false,fm=null,sel=null,pop=false,pos=null,hd=0,lbl=true,flt="all",bt=0,tl=null,follow=false,gpsOn=false,gpsMsg="",gps=null,cmp=null,gw=null,mv=false,cur=null,here=null,raf=0,tt,svT,lastR=0,W=0,H=0;
 const blank=()=>({v:1,status:"none",serial:"",owner:"",phone:"",village:"",subcounty:"",parish:"",district:"",plot:"",tenure:"",interest:"",crops:[{name:"",desc:"",qty:""}],bld:[0,1,2].map(()=>({type:"",roof:"",wall:"",windows:"",door:"",floors:"",accom:"",cond:"",area:""})),oth:{fences:"",graves:"",tanks:"",others:""},svc:{electricity:false,telephone:false,water:false,road:false},desc:"",photo:false,signed:false});
 const LY=()=>P.layers.find(l=>l.id===P.fl);
+const isFL=L=>!!L&&!!L.hasP&&!!L.fm&&!L.bg;
+function migrateFm(){P.layers.forEach(L=>{if(L.fm===undefined)L.fm=!!P.fl&&L.id===P.fl})}
+const AU={m2:["m\u00b2",1,"Square metres"],ha:["ha",1e4,"Hectares"],ac:["ac",4046.8564224,"Acres"],ft2:["ft\u00b2",0.09290304,"Square feet"]},LU={m:["m",1,"Metres"],km:["km",1000,"Kilometres"],ft:["ft",0.3048,"Feet"],mi:["mi",1609.344,"Miles"]};
+const un=()=>Object.assign({a:"m2",l:"m"},P.u||{});
+const fa=m2=>{const u=un().a,k=AU[u];if(m2==null||m2==="")return"";return (m2/k[1]).toLocaleString(undefined,{maximumFractionDigits:u==="m2"||u==="ft2"?0:4})+" "+k[0]};
+const fl=m=>{const u=un().l,k=LU[u];if(m==null||m==="")return"";return (m/k[1]).toLocaleString(undefined,{maximumFractionDigits:u==="m"||u==="ft"?2:3})+" "+k[0]};
+const dsp=(k,v)=>k==="Area_m2"?["Area",fa(v)]:k==="Perimeter_m"?["Perimeter",fl(v)]:k==="Length_m"?["Length",fl(v)]:[k,v];
+let uo=false;
 const key=(l,i)=>l.id+":"+i,FM=k=>P.forms[k]||(P.forms[k]=blank()),stat=(l,i)=>(P.forms[key(l,i)]||{}).status||"none";
 const lab=(l,f,i)=>{const v=l.lbl?f.a[l.lbl]:undefined;return v==null||v===""?String(i+1):String(v)};
 const sw=s=>`<i class="sw s-${s}"></i>`;
@@ -216,7 +224,7 @@ const sv=()=>{clearTimeout(svT);svT=setTimeout(saveNow,400)};
 async function saveNow(){if(!PID)return;clearTimeout(svT);await dbSet("p:"+PID,{P,V});const x=PIDX.find(p=>p.id===PID);if(x){x.n=P.name;x.u=Date.now()}await dbSet("index",PIDX)}
 const resetUi=()=>{sel=null;pop=false;fm=null;here=null;tl=null;follow=false;if(pos)findHere()};
 async function useProject(id,data,name){await saveNow();PID=id;P=data.P;V=data.V||{cx:0,cy:0,s:1,r:0,set:false};if(name)P.name=name;if(!P.name)P.name="Project";P.wb=!!P.wb;P.layers.forEach(l=>{if(!l.col)l.col=PAL[0]});
- if(!PIDX.find(p=>p.id===id))PIDX.push({id,n:P.name,u:Date.now()});await dbSet("cur",id);await saveNow();attachLabels();resetUi();render();if(!V.set&&P.layers.length)fitAll()}
+ if(!PIDX.find(p=>p.id===id))PIDX.push({id,n:P.name,u:Date.now()});await dbSet("cur",id);await saveNow();migrateFm();attachLabels();resetUi();render();if(!V.set&&P.layers.length)fitAll()}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const nameFor=b=>{let n=b,k=2;while(PIDX.some(p=>p.n===n))n=b+" "+k++;return n};
 async function newProject(){const n=prompt("Name of the new project",nameFor("New project"));if(!n)return;await useProject(newId(),{P:{layers:[],forms:{},crs:null,fl:null,wb:P.wb,lockR:P.lockR},V:null},n.trim());pj=false;render();toast("Project created")}
@@ -242,10 +250,13 @@ function draw(){const c=$("map");if(!c)return;const dpr=window.devicePixelRatio|
  const cr=Math.cos(V.r),sr=Math.sin(V.r),s=V.s,hw=W/2,hh=H/2,px=(e,n)=>[hw+s*((e-V.cx)*cr+(n-V.cy)*sr),hh+s*((e-V.cx)*sr-(n-V.cy)*cr)];
  const on=f=>{const q=px(f.c[0],f.c[1]),rd=Math.hypot(f.b[2]-f.b[0],f.b[3]-f.b[1])*s/2+6;return q[0]>-rd&&q[0]<W+rd&&q[1]>-rd&&q[1]<H+rd};
  const path=(gg,cl)=>{for(const r of gg){r.forEach((p,i)=>{const q=px(p[0],p[1]);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});if(cl)x.closePath()}};
- drawTiles(x,px);const FL=LY();x.lineJoin="round";x.lineCap="round";
- P.layers.forEach((l,li)=>{if(!l.vis)return;const isF=l===FL;
+ drawTiles(x,px);x.lineJoin="round";x.lineCap="round";
+ const polyD=(l,f,i,isF)=>{x.beginPath();path(f.g,true);const st=isF?stat(l,i):"none",hl=isF&&P.nf&&st!=="none";if(isF&&!P.nf){x.fillStyle=C(st);x.globalAlpha=P.bm?.4:1;x.fill("evenodd");x.globalAlpha=1}x.strokeStyle=hl?C(st):isF?stk:l.col;x.lineWidth=hl?3:isF?1.2:1.4;x.stroke()};
+ const FP=[];P.layers.forEach(l=>{if(l.vis&&isFL(l))l.feats.forEach((f,i)=>{if(f.k==="p"&&on(f))FP.push([l,f,i,(f.b[2]-f.b[0])*(f.b[3]-f.b[1])])})});
+ FP.sort((a,b)=>b[3]-a[3]).forEach(q=>polyD(q[0],q[1],q[2],true));
+ P.layers.forEach(l=>{if(!l.vis)return;
   l.feats.forEach((f,i)=>{if(f.k==="t"||!on(f))return;
-   if(f.k==="p"){x.beginPath();path(f.g,true);const st=isF?stat(l,i):"none",hl=isF&&P.nf&&st!=="none";if(isF&&!P.nf){x.fillStyle=C(st);x.globalAlpha=P.bm?.4:1;x.fill("evenodd");x.globalAlpha=1}x.strokeStyle=hl?C(st):isF?stk:l.col;x.lineWidth=hl?3:isF?1.2:1.4;x.stroke()}
+   if(f.k==="p"){if(!isFL(l))polyD(l,f,i,false)}
    else if(f.k==="l"){x.beginPath();path(f.g,false);x.strokeStyle=l.col;x.lineWidth=1.4;x.stroke()}
    else{x.fillStyle=l.col;for(const p of f.g[0]){const q=px(p[0],p[1]);x.beginPath();x.arc(q[0],q[1],3,0,7);x.fill()}}});
  });
@@ -266,10 +277,10 @@ function draw(){const c=$("map");if(!c)return;const dpr=window.devicePixelRatio|
   x.fillStyle="#0079c1";x.strokeStyle="#fff";x.lineWidth=1.5;x.beginPath();x.moveTo(0,-12);x.lineTo(9,10);x.lineTo(0,5);x.lineTo(-9,10);x.closePath();x.fill();x.stroke();x.restore()}
  if(P.bm&&P.crs){x.font="10px sans-serif";x.textAlign="right";x.textBaseline="bottom";x.lineWidth=3;x.strokeStyle="#fff";x.fillStyle="#222";const at_=BMA[P.bm][0];x.strokeText(at_,W-4,H-3);x.fillText(at_,W-4,H-3)}
  $("na").style.transform="rotate("+V.r+"rad)";
- const raw=90/s,p10=Math.pow(10,Math.floor(Math.log10(raw))),nice=[1,2,5,10].map(v=>v*p10).filter(v=>v<=raw).pop(),el=$("sbar");
- if(el){el.style.width=(nice*s)+"px";el.setAttribute("data-l",nice>=1000?nice/1000+" km":nice+" m")}
+ const lu=LU[un().l],raw=90/s/lu[1],p10=Math.pow(10,Math.floor(Math.log10(raw))),nice=[1,2,5,10].map(v=>v*p10).filter(v=>v<=raw).pop(),el=$("sbar");
+ if(el){el.style.width=(nice*lu[1]*s)+"px";el.setAttribute("data-l",+nice.toPrecision(6)+" "+lu[0])}
  upd()}
-function upd(){const l=LY(),n=l?l.feats.reduce((a,f,i)=>a+(f.k==="p"&&stat(l,i)==="done"?1:0),0):0,t=l?l.feats.filter(f=>f.k==="p").length:0;
+function upd(){const FS=P.layers.filter(isFL),l=FS.length;let n=0,t=0;FS.forEach(L=>L.feats.forEach((f,i)=>{if(f.k==="p"){t++;if(stat(L,i)==="done")n++}}));
  $("sp").innerHTML=l?n+" of "+t+" completed<i class=\"mini\"><b style=\"width:"+(t?100*n/t:0)+"%\"></b></i>":"";
  $("sx").textContent=cur?"E "+cur[0].toFixed(1)+"  N "+cur[1].toFixed(1)+(pos?"  Hdg "+((Math.round(hd)+360)%360)+"\u00b0":""):"";
  $("sc").textContent=V.set&&V.s>0?"1:"+(Math.round(3779.5/V.s/100)*100).toLocaleString()+(V.r?"  \u21bb"+Math.round(V.r*180/Math.PI%360)+"\u00b0":""):""}
@@ -284,67 +295,70 @@ function attachLabels(){const tx=[];for(const l of P.layers)if(l.src==="dxf")for
 // ---------- hit testing ----------
 const inside=(f,e,n)=>{let c=false;for(const r of f.g)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>n)!==(b[1]>n)&&e<(b[0]-a[0])*(n-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 const dseg=(f,e,n)=>{let m=1/0;for(const r of f.g)for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((e-a[0])*dx+(n-a[1])*dy)/L)):0;m=Math.min(m,Math.hypot(e-a[0]-t*dx,n-a[1]-t*dy))}return m};
-function hit(e,n){const tol=12/V.s,ls=P.layers,FL=LY();
- const pass=(test,only)=>{for(let li=ls.length-1;li>=0;li--){const l=ls[li];if(!l.vis||l.bg||(only&&l!==only))continue;for(let i=0;i<l.feats.length;i++){const f=l.feats[i];if(test(f,l))return{l:li,i}}}return null};
+function hit(e,n){const tol=12/V.s,ls=P.layers;
+ const pass=(test,only)=>{for(let li=ls.length-1;li>=0;li--){const l=ls[li];if(!l.vis||l.bg||(only&&!only(l)))continue;for(let i=0;i<l.feats.length;i++){const f=l.feats[i];if(test(f,l))return{l:li,i}}}return null};
  const poly=f=>f.k==="p"&&e>=f.b[0]&&e<=f.b[2]&&n>=f.b[1]&&n<=f.b[3]&&inside(f,e,n);
- return(FL&&FL.vis&&pass(poly,FL))||pass(f=>f.k==="l"&&dseg(f,e,n)<tol)||pass(f=>f.k==="p"&&dseg(f,e,n)<tol)||pass(f=>f.k==="pt"&&f.g[0].some(p=>Math.hypot(p[0]-e,p[1]-n)<tol))||pass(poly)||pass(f=>f.k==="t"&&Math.hypot(f.c[0]-e,f.c[1]-n)<tol*2)}
-function findHere(){here=null;const l=LY();if(!l||!pos)return;for(let i=0;i<l.feats.length;i++){const f=l.feats[i];if(f.k==="p"&&pos[0]>=f.b[0]&&pos[0]<=f.b[2]&&pos[1]>=f.b[1]&&pos[1]<=f.b[3]&&inside(f,pos[0],pos[1])){here=i;return}}}
+ let fb=null,fa0=1/0;for(let li=ls.length-1;li>=0;li--){const l=ls[li];if(!l.vis||!isFL(l))continue;for(let i=0;i<l.feats.length;i++){const f=l.feats[i];if(poly(f)){const a=(f.b[2]-f.b[0])*(f.b[3]-f.b[1]);if(a<fa0){fa0=a;fb={l:li,i}}}}}
+ return fb||pass(f=>f.k==="l"&&dseg(f,e,n)<tol)||pass(f=>f.k==="p"&&dseg(f,e,n)<tol)||pass(f=>f.k==="pt"&&f.g[0].some(p=>Math.hypot(p[0]-e,p[1]-n)<tol))||pass(poly)||pass(f=>f.k==="t"&&Math.hypot(f.c[0]-e,f.c[1]-n)<tol*2)}
+function findHere(){here=null;if(!pos)return;let ba=1/0;P.layers.forEach((l,li)=>{if(!isFL(l))return;l.feats.forEach((f,i)=>{if(f.k==="p"&&pos[0]>=f.b[0]&&pos[0]<=f.b[2]&&pos[1]>=f.b[1]&&pos[1]<=f.b[3]){const a=(f.b[2]-f.b[0])*(f.b[3]-f.b[1]);if(a<ba&&inside(f,pos[0],pos[1])){ba=a;here={l:li,i}}}})})}
 // ---------- UI ----------
 function ribbon(){
  const B=(a,l,ic,o)=>{o=o||{};return `<button class="rb${o.on?" on":""}" data-a="${a}"${o.dis?" disabled":""}><svg viewBox="0 0 24 24">${IC[ic]}</svg>${l}</button>`},G=(l,b)=>`<div class="grp"><div class="gb">${b}</div><div class="gl">${l}</div></div>`;
- const ns=!sel,fs=!(sel&&P.layers[sel.l]&&P.layers[sel.l].id===P.fl&&P.layers[sel.l].feats[sel.i].k==="p");
+ const ns=!sel,fs=!(sel&&P.layers[sel.l]&&isFL(P.layers[sel.l])&&P.layers[sel.l].feats[sel.i].k==="p");
  const fb=B("form","Open form","form",{dis:fs})+B("complete","Complete","check",{dis:fs});
- const m={map:G("Navigate",B("tool_explore","Explore","explore",{on:tool==="explore"})+B("tool_locate","Locate","locate",{on:tool==="locate"})+B("gps","My GPS","gps",{on:gpsOn})+B("follow","Follow","follow",{on:follow,dis:!pos})+B("north","North up","north")+B("lockr","Lock rotation","lock",{on:P.lockR})+B("full","Full extent","full")+B("zoomsel","Zoom to","zoom",{dis:ns}))+G("Measure",B("mdist","Distance","ruler",{on:!!ms&&ms.m==="d"})+B("marea","Area","area",{on:!!ms&&ms.m==="a"}))+G("Selection",B("clear","Clear","clear",{dis:ns}))+G("Valuation forms",fb)+G("Panes",B("cp","Contents","layers",{on:cp})+B("tbl","Table","table",{on:tbl})),
+ const m={map:G("Navigate",B("tool_explore","Explore","explore",{on:tool==="explore"})+B("tool_locate","Locate","locate",{on:tool==="locate"})+B("gps","My GPS","gps",{on:gpsOn})+B("follow","Follow","follow",{on:follow,dis:!pos})+B("north","North up","north")+B("lockr","Lock rotation","lock",{on:P.lockR})+B("full","Full extent","full")+B("zoomsel","Zoom to","zoom",{dis:ns}))+G("Measure",B("mdist","Distance","ruler",{on:!!ms&&ms.m==="d"})+B("marea","Area","area",{on:!!ms&&ms.m==="a"}))+G("Selection",B("clear","Clear","clear",{dis:ns}))+G("Valuation forms",fb)+G("Panes",B("cp","Contents","layers",{on:cp})+B("tbl","Table","table",{on:tbl})+B("uo","Units","units",{on:uo})),
   edit:G("Forms",fb),proj:G("Project",B("pj","Open","layers",{on:pj})+B("newp","New","plus")+B("saveas","Save as","exp"))+G("Data",B("add","Add layer","plus")+B("csv","Export forms","exp")+B("backup","Backup","exp"))};
  return `<div class="tabs">${[["proj","Project"],["map","Map"],["edit","Edit"]].map(([k,l])=>`<button class="${tab===k?"on":""}" data-a="tab" data-v="${k}">${l}</button>`).join("")}</div><div class="ribbon" id="rbb">${m[tab]}</div>`}
 function ovHtml(){let h="";
  if(!P.layers.length)h+=`<div class="empty"><b>No data yet</b><div>Add a zipped shapefile or a DXF to begin.</div><button class="tbtn pri" data-a="add">Add layer</button></div>`;
  const box=gpsMsg||(gpsOn&&gps)?`<div class="gps">${gpsMsg||("Lat "+gps.la.toFixed(6)+"<br>Lon "+gps.lo.toFixed(6)+"<br>\u00b1"+Math.round(gps.ac)+" m \u00b7 "+(cmp!=null?"compass "+cmp+"\u00b0":"no compass data"))}</div>`:"";
- const l=LY();if(l&&here!=null)h+=`<div class="chip" data-a="gohere">You are on: <b>${esc(lab(l,l.feats[here],here))}</b> \u00b7 ${sw(stat(l,here))}${ST[stat(l,here)]} \u203a</div>`;
+ const l=here?P.layers[here.l]:null;if(l)h+=`<div class="chip" data-a="gohere">You are on: <b>${esc(lab(l,l.feats[here.i],here.i))}</b> \u00b7 ${sw(stat(l,here.i))}${ST[stat(l,here.i)]} \u203a</div>`;
  h+=box;
  if(ms)h+=`<div class="mpan"><div class="mt"><b>${ms.m==="d"?"Measure distance":"Measure area"}</b><button class="x" data-a="mexit" aria-label="Close">\u2715</button></div><div class="mr">${mres()}</div><div class="mb"><button class="tbtn pri" data-a="madd">Add point</button><button class="tbtn" data-a="mgps"${pos?"":" disabled"}>My GPS</button><button class="tbtn" data-a="mundo"${ms.p.length?"":" disabled"}>Undo</button><button class="tbtn" data-a="mclear"${ms.p.length?"":" disabled"}>Clear</button></div></div>`;
  return h}
 function popHtml(){
- if(sel&&pop&&P.layers[sel.l]){const L=P.layers[sel.l],f=L.feats[sel.i],isF=L.id===P.fl&&f.k==="p",R=(a,b)=>`<div>${esc(a)}</div><div>${esc(b)}</div>`;
-  return `<div class="pop"><div class="ph"><span>${esc(L.name)}${f.k==="t"?"":" \u2013 "+esc(lab(L,f,sel.i))}</span><button class="x" data-a="pclose" aria-label="Close">\u2715</button></div>${isF&&here===sel.i?`<div class="here">GPS position is inside this parcel</div>`:""}<div class="pb" id="pb"><div class="pr">${isF?`<div>Status</div><div>${sw(stat(L,sel.i))}${ST[stat(L,sel.i)]}</div>`:""}${L.fields.filter(k=>f.a[k]!==undefined&&f.a[k]!=="").map(k=>R(k,f.a[k])).join("")}</div></div>${isF?`<div class="pf"><button data-a="form">Edit form</button><button data-a="zoomsel">Zoom to</button></div>`:`<div class="pf"><button data-a="zoomsel">Zoom to</button></div>`}</div>`}
+ if(sel&&pop&&P.layers[sel.l]){const L=P.layers[sel.l],f=L.feats[sel.i],isF=isFL(L)&&f.k==="p",R=(a,b)=>`<div>${esc(a)}</div><div>${esc(b)}</div>`;
+  return `<div class="pop"><div class="ph"><span>${esc(L.name)}${f.k==="t"?"":" \u2013 "+esc(lab(L,f,sel.i))}</span><button class="x" data-a="pclose" aria-label="Close">\u2715</button></div>${isF&&here&&here.l===sel.l&&here.i===sel.i?`<div class="here">GPS position is inside this parcel</div>`:""}<div class="pb" id="pb"><div class="pr">${isF?`<div>Status</div><div>${sw(stat(L,sel.i))}${ST[stat(L,sel.i)]}</div>`:""}${L.fields.filter(k=>f.a[k]!==undefined&&f.a[k]!=="").map(k=>R(...dsp(k,f.a[k]))).join("")}</div></div>${isF?`<div class="pf"><button data-a="form">Edit form</button><button data-a="zoomsel">Zoom to</button></div>`:`<div class="pf"><button data-a="zoomsel">Zoom to</button></div>`}</div>`}
  return ""}
-function tblHtml(){const li=tl!=null&&P.layers[tl]?tl:(sel?sel.l:P.layers.findIndex(l=>l.id===P.fl));const L0=P.layers[li>=0?li:0],L=L0&&!L0.bg?L0:P.layers.find(q=>!q.bg);if(!L)return `<div class="tp"><div class="th"><b>Table</b></div><div class="tb"><div class="tr1 mut">No layers</div></div></div>`;
- const isF=L.id===P.fl,rows=[];L.feats.forEach((f,i)=>{if(f.k==="t")return;if(isF&&flt!=="all"&&stat(L,i)!==flt)return;rows.push(i)});
+function tblHtml(){const li=tl!=null&&P.layers[tl]?tl:(sel?sel.l:P.layers.findIndex(isFL));const L0=P.layers[li>=0?li:0],L=L0&&!L0.bg?L0:P.layers.find(q=>!q.bg);if(!L)return `<div class="tp"><div class="th"><b>Table</b></div><div class="tb"><div class="tr1 mut">No layers</div></div></div>`;
+ const isF=isFL(L),rows=[];L.feats.forEach((f,i)=>{if(f.k==="t")return;if(isF&&flt!=="all"&&stat(L,i)!==flt)return;rows.push(i)});
  const cols=L.fields.filter(k=>k!=="Text").slice(0,14);
  return `<div class="tp"><div class="th"><b>Table</b><label>Layer <select id="tsel">${P.layers.map((l,i)=>l.bg?"":`<option value="${i}"${L===l?" selected":""}>${esc(l.name)}</option>`).join("")}</select></label>${isF?`<label>Show <select id="flt">${[["all","All"],["none","Not started"],["draft","Draft"],["done","Completed"]].map(([v,t])=>`<option value="${v}"${flt===v?" selected":""}>${t}</option>`).join("")}</select></label>`:""}<button class="x" data-a="tbl" aria-label="Close">\u2715</button></div>
- <div class="tb"><table><tr>${isF?"<th>Status</th>":""}${cols.map(k=>`<th>${esc(k)}</th>`).join("")}</tr>${rows.slice(0,400).map(i=>{const f=L.feats[i];return `<tr data-a="row" data-l="${li}" data-i="${i}" class="${sel&&sel.l===li&&sel.i===i?"sel":""}">${isF?`<td>${sw(stat(L,i))}${ST[stat(L,i)]}</td>`:""}${cols.map(k=>`<td>${esc(f.a[k])}</td>`).join("")}</tr>`}).join("")}</table></div><div class="tf">${rows.length} of ${L.feats.length} features${rows.length>400?" (first 400 shown)":""}</div></div>`}
+ <div class="tb"><table><tr>${isF?"<th>Status</th>":""}${cols.map(k=>`<th>${esc(dsp(k,0)[0])}</th>`).join("")}</tr>${rows.slice(0,400).map(i=>{const f=L.feats[i];return `<tr data-a="row" data-l="${li}" data-i="${i}" class="${sel&&sel.l===li&&sel.i===i?"sel":""}">${isF?`<td>${sw(stat(L,i))}${ST[stat(L,i)]}</td>`:""}${cols.map(k=>`<td>${esc(dsp(k,f.a[k])[1])}</td>`).join("")}</tr>`}).join("")}</table></div><div class="tf">${rows.length} of ${L.feats.length} features${rows.length>400?" (first 400 shown)":""}</div></div>`}
 function layRow(L,i){return `<div class="tr1"${L.file?' style="padding-left:28px"':""}><label class="ck" style="margin:0"><input type="checkbox" data-t="vis" data-i="${i}"${L.vis?" checked":""}><span style="flex:1"><b>${esc(L.name)}</b> <span class="mut">${L.feats.length}</span>${L.bg?' <span class="mut">\u00b7 background</span>':""}</span><button class="x" data-a="layrm" data-i="${i}" aria-label="Remove layer" style="width:34px;height:34px">\u2715</button></label>
-  ${L.hasP?`<label class="ck" style="margin:6px 0 0 30px;font-size:13px"><input type="radio" name="fl" data-t="fl" data-i="${i}"${L.id===P.fl?" checked":""}${L.bg?" disabled":""}>Collect valuation forms on this layer</label>`:""}
+  ${L.hasP?`<label class="ck" style="margin:6px 0 0 30px;font-size:13px"><input type="checkbox" data-t="fl" data-i="${i}"${L.fm?" checked":""}${L.bg?" disabled":""}>Collect valuation forms on this layer</label>`:""}
   <label class="ck" style="margin:6px 0 0 30px;font-size:13px"><input type="checkbox" data-t="bg" data-i="${i}"${L.bg?" checked":""}>Background (not selectable)</label>
   ${L.fields.length&&L.src==="shp"||L.hasP?`<label style="margin:6px 0 0 30px">Label by<select data-t="lbl" data-i="${i}"><option value="">(none)</option>${L.fields.map(k=>`<option${k===L.lbl?" selected":""}>${esc(k)}</option>`).join("")}</select></label>`:""}</div>`}
 function layersHtml(){const out=[],seen={};P.layers.forEach((L,i)=>{if(!L.file){out.push(layRow(L,i));return}if(seen[L.file])return;seen[L.file]=1;
   const kids=[];P.layers.forEach((M,j)=>{if(M.file===L.file)kids.push([M,j])});const open=!!(P.ce&&P.ce[L.file]),nb=kids.filter(q=>q[0].bg).length;
   out.push(`<div class="tr1" style="background:var(--hdr)"><label class="ck" style="margin:0"><input type="checkbox" data-t="gvis" data-f="${esc(L.file)}"${kids.every(q=>q[0].vis)?" checked":""}><span style="flex:1"><b>${esc(L.file)}.dxf</b> <span class="mut">${kids.length} layers${nb?" \u00b7 "+nb+" background":""}</span></span><button class="x" data-a="gtog" data-f="${esc(L.file)}" aria-label="Show or hide the layers of this file" style="width:34px;height:34px">${open?"\u25be":"\u25b8"}</button><button class="x" data-a="grm" data-f="${esc(L.file)}" aria-label="Remove file" style="width:34px;height:34px">\u2715</button></label></div>`);
   if(open)kids.forEach(([M,j])=>out.push(layRow(M,j)))});return out.join("")}
-function cpHtml(){const l=LY(),cnt=s=>l?l.feats.filter((f,i)=>f.k==="p"&&stat(l,i)===s).length:0;
+function cpHtml(){const FS=P.layers.filter(isFL),l=FS.length,cnt=s=>FS.reduce((a,L)=>a+L.feats.filter((f,i)=>f.k==="p"&&stat(L,i)===s).length,0);
  return `<div class="cpn"><div class="ft"><b>Contents</b><button class="x" data-a="cp" aria-label="Close">\u2715</button></div><div class="cb"><div class="tr0">Layers</div>${P.layers.length?"":`<div class="tr1 mut">No layers yet. Use Project \u203a Add layer.</div>`}${layersHtml()}
  <div class="tr0">Map</div><div class="tr1"><label class="ck" style="margin:0"><input type="checkbox" data-t="lbl0"${lbl?" checked":""}>Show labels</label></div><div class="tr1"><label class="ck" style="margin:0"><input type="checkbox" data-t="nf"${P.nf?" checked":""}>No fill (status shown on outline)</label></div><div class="tr1"><label class="ck" style="margin:0"><input type="checkbox" data-t="wb"${P.wb?" checked":""}>White map background</label></div>
  <div class="tr0">Basemap</div><div class="tr1">${[["","None"],["osm","OpenStreetMap"],["esri","Esri World Imagery"]].map(([v,t])=>`<label class="ck" style="margin:0 0 6px"><input type="radio" name="bm" data-t="bm" data-v="${v}"${(P.bm||"")===v?" checked":""}>${t}</label>`).join("")}${P.crs?"":`<div class="mut" style="font-size:12px">Load a layer or set the coordinate system first.</div>`}<label style="margin:6px 0 0;font-size:12px">Esri access token (optional)<input data-t="ekey" value="${esc(ekey())}"></label></div>
  <div class="tr0">Coordinate system</div><div class="tr1">${crsName(P.crs)}<br><button class="tbtn" style="margin-top:6px" data-a="crs">Change</button></div>
  ${P.crs&&P.crs.d==="arc1960"?`<div class="tr1" style="font-size:13px">Arc 1960 to WGS 84 shift (metres), used for GPS<div style="display:flex;gap:6px;margin-top:4px">${["dx","dy","dz"].map(k=>`<label style="margin:0;flex:1">${k}<input type="number" step="any" data-t="dsh" data-f="${k}" value="${(P.dsh||DSH)[k]}"></label>`).join("")}</div></div>`:""}
  <div class="tr1" style="font-size:13px">GPS calibration: ${P.cal?"offset "+P.cal[0].toFixed(2)+" E, "+P.cal[1].toFixed(2)+" N":"none"}<div style="display:flex;gap:6px;margin-top:6px"><button class="tbtn" data-a="calib"${gps?"":" disabled"}>Calibrate on a point</button><button class="tbtn" data-a="calclr"${P.cal?"":" disabled"}>Clear</button></div></div>
- ${l?`<div class="tr0">Progress (${esc(l.name)})</div><div class="lg2">${sw("none")}Not started (${cnt("none")})</div><div class="lg2">${sw("draft")}Draft (${cnt("draft")})</div><div class="lg2">${sw("done")}Completed (${cnt("done")})</div>`:""}</div></div>`}
+ ${l?`<div class="tr0">Progress (${FS.length===1?esc(FS[0].name):"all forms layers"})</div><div class="lg2">${sw("none")}Not started (${cnt("none")})</div><div class="lg2">${sw("draft")}Draft (${cnt("draft")})</div><div class="lg2">${sw("done")}Completed (${cnt("done")})</div>`:""}</div></div>`}
 const F=(p,l,o,t)=>{const v=g(FM(fk()),p),val=v==null?"":v;return `<label>${l}${o?`<select data-p="${p}"><option value=""></option>${o.map(x=>`<option${x===val?" selected":""}>${esc(x)}</option>`).join("")}</select>`:`<input data-p="${p}" type="${t||"text"}" value="${esc(val)}">`}</label>`};
 const CK=(p,l)=>`<label class="ck"><input type="checkbox" data-p="${p}"${g(FM(fk()),p)?" checked":""}>${l}</label>`;
 const fk=()=>key(P.layers[fm.l],fm.i);
 function formHtml(){const l=P.layers[fm.l],f=l.feats[fm.i],d=FM(fk()),b=bt;
  return `<div class="fo"><div class="ft"><b>Edit: ${esc(l.name)} \u2013 ${esc(lab(l,f,fm.i))}</b><button class="x" data-a="fclose" aria-label="Close">\u2715</button></div>
  <div class="fbar"><button class="tbtn" data-a="save">Save draft</button><button class="tbtn pri" data-a="done">Mark complete</button><span id="fst">${sw(d.status)}${ST[d.status]}</span></div>
- <div class="fb" id="fb"><details open><summary>Parcel and owner</summary><div class="in"><label>Measured area<input value="${f.a.Area_m2!=null?Math.round(f.a.Area_m2).toLocaleString()+" m\u00b2 ("+(f.a.Area_m2/1e4).toFixed(3)+" ha)":""}" readonly></label>${F("serial","Paper form number (printed in the book)")}${F("owner","Name of land owner")}${F("phone","Contact")}${F("village","Village")}${F("subcounty","Sub-county")}${F("parish","Parish")}${F("district","District")}${F("plot","Plot number")}${F("tenure","Tenure",O.tenure)}${F("interest","Interest")}</div></details>
+ <div class="fb" id="fb"><details open><summary>Parcel and owner</summary><div class="in"><label>Measured area<input value="${f.a.Area_m2!=null?fa(f.a.Area_m2):""}" readonly></label>${F("serial","Paper form number (printed in the book)")}${F("owner","Name of land owner")}${F("phone","Contact")}${F("village","Village")}${F("subcounty","Sub-county")}${F("parish","Parish")}${F("district","District")}${F("plot","Plot number")}${F("tenure","Tenure",O.tenure)}${F("interest","Interest")}</div></details>
  <details><summary>Crops and trees</summary><div class="in">${d.crops.map((c,i)=>`<div class="crop"><input data-p="crops.${i}.name" placeholder="Crop / tree" value="${esc(c.name)}"><input data-p="crops.${i}.desc" placeholder="Description" value="${esc(c.desc)}"><input data-p="crops.${i}.qty" placeholder="Qty" value="${esc(c.qty)}"></div>`).join("")}<button class="tbtn" data-a="addcrop" style="margin-bottom:10px">+ Add row</button></div></details>
  <details><summary>Buildings</summary><div class="in"><div class="seg">${[0,1,2].map(i=>`<button class="${b===i?"on":""}" data-a="bt" data-i="${i}">Building ${i+1}</button>`).join("")}</div>${F("bld."+b+".type","Type")}${F("bld."+b+".roof","Roof",O.roof)}${F("bld."+b+".wall","Wall",O.wall)}${F("bld."+b+".windows","Windows")}${F("bld."+b+".door","Door")}${F("bld."+b+".floors","Floor",O.floors)}${F("bld."+b+".accom","Accommodation")}${F("bld."+b+".cond","Condition",O.cond)}${F("bld."+b+".area","Area (m\u00b2)")}</div></details>
  <details><summary>Other improvements and services</summary><div class="in">${F("oth.fences","Fences")}${F("oth.graves","Graves")}${F("oth.tanks","Tanks")}${F("oth.others","Others")}${CK("svc.electricity","Electricity")}${CK("svc.telephone","Telephone")}${CK("svc.water","Water")}${CK("svc.road","Road access")}</div></details>
  <details><summary>Description and checks</summary><div class="in"><label>Brief description of improvements<textarea data-p="desc" rows="3">${esc(d.desc)}</textarea></label>${CK("photo","Photograph taken")}${CK("signed","Signed on paper")}</div></details></div></div>`}
 function pjHtml(){const fmt=t=>t?new Date(t).toLocaleString([], {dateStyle:"medium",timeStyle:"short"}):"";
  return `<div class="cpn"><div class="ft"><b>Projects</b><button class="x" data-a="pj" aria-label="Close">\u2715</button></div><div class="cb">${PIDX.slice().sort((x,y)=>y.u-x.u).map(p=>`<div class="tr1" style="border-bottom:1px solid var(--line)"><b>${esc(p.n)}</b>${p.id===PID?' <span class="mut">(open)</span>':""}<div class="mut" style="font-size:12px;margin:2px 0 6px">Saved ${fmt(p.u)}</div><div style="display:flex;gap:6px"><button class="tbtn" data-a="pjopen" data-id="${p.id}"${p.id===PID?" disabled":""}>Open</button><button class="tbtn" data-a="pjren" data-id="${p.id}">Rename</button><button class="tbtn" data-a="pjdel" data-id="${p.id}">Delete</button></div></div>`).join("")}<div class="tr1"><button class="tbtn pri" data-a="newp">New project</button></div><div class="tr1 mut" style="font-size:12px">Changes are saved automatically on this phone. Use Backup to keep a copy as a file.</div></div></div>`}
+function uHtml(){const u=un(),rd=(nm,tk,o)=>Object.keys(o).map(k=>`<label class="ck" style="margin:0 0 8px"><input type="radio" name="${nm}" data-t="${tk}" data-v="${k}"${u[nm==="ua"?"a":"l"]===k?" checked":""}>${o[k][2]} (${o[k][0]})</label>`).join("");
+ return `<div class="cpn"><div class="ft"><b>Units</b><button class="x" data-a="uo" aria-label="Close">\u2715</button></div><div class="cb"><div class="tr0">Area</div><div class="tr1">${rd("ua","ua",AU)}</div><div class="tr0">Distance</div><div class="tr1">${rd("ul","ul",LU)}</div><div class="tr1 mut" style="font-size:12px">Applies to the scale bar, measuring, parcel areas and lengths in the popup, table and forms. Map coordinates stay in grid metres. Exported files keep metres and square metres.</div></div></div>`}
 function render(){const rbb=$("rbb"),rl=rbb?rbb.scrollLeft:0;$("rb").innerHTML=ribbon();$("rbb").scrollLeft=rl;
  $("ov").innerHTML=ovHtml();{const pb=$("pb"),k=sel?sel.l+":"+sel.i:"",ps=pb&&lastPop===k?pb.scrollTop:0;$("pw").innerHTML=pop?popHtml():"";lastPop=k;if($("pb"))$("pb").scrollTop=ps}
- $("pjw").innerHTML=pj?pjHtml():"";$("tt").textContent="Navigator Plus+  \u00b7  "+(P.name||"");const tb=$("tb"),ts=tb?tb.scrollTop:0;$("tpw").innerHTML=tbl?tblHtml():"";if($("tb"))$("tb").scrollTop=ts;
+ $("pjw").innerHTML=pj?pjHtml():"";$("uw").innerHTML=uo?uHtml():"";$("tt").textContent="Navigator Plus+  \u00b7  "+(P.name||"");const tb=$("tb"),ts=tb?tb.scrollTop:0;$("tpw").innerHTML=tbl?tblHtml():"";if($("tb"))$("tb").scrollTop=ts;
  $("cpw").innerHTML=cp?cpHtml():"";if(fm&&!$("fb"))$("fmw").innerHTML=formHtml();else if(!fm)$("fmw").innerHTML="";
  const m=$("mapbox");["mapbg","stk","ink"].forEach((k,i)=>P.wb?m.style.setProperty("--"+k,["#fff","#6e6e6e","#222"][i]):m.style.removeProperty("--"+k));
  m.style.setProperty("--line",P.wb?"#c6c6c6":"");dirty()}
@@ -354,8 +368,8 @@ function finish(l,i){const d=FM(key(l,i));if(!d.serial||!d.owner){toast("Enter t
 function chg(p,v){const d=FM(fk());setp(d,p,v);if(d.status==="none")d.status="draft";sv();$("fst").innerHTML=sw(d.status)+ST[d.status];dirty()}
 const dl=(name,txt,type)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
 function flat(o,pre,out){for(const k in o){if(k==="v"||(!pre&&k==="status"))continue;const v=o[k],kk=pre+k;if(v&&typeof v==="object")flat(v,kk+".",out);else out[kk]=v}return out}
-function csv(){const l=LY();if(!l){toast("Choose a forms layer in Contents first");return}
- const rows=[];l.feats.forEach((f,i)=>{if(f.k!=="p")return;const r={};l.fields.forEach(k=>r["attr."+k]=f.a[k]);r.status=stat(l,i);const fo=P.forms[key(l,i)];if(fo)flat(fo,"",r);rows.push(r)});
+function csv(){const FS=P.layers.filter(isFL);if(!FS.length){toast("Tick Collect valuation forms on at least one layer in Contents first");return}
+ const rows=[];FS.forEach(l=>l.feats.forEach((f,i)=>{if(f.k!=="p")return;const r={layer:l.name};l.fields.forEach(k=>r["attr."+k]=f.a[k]);r.status=stat(l,i);const fo=P.forms[key(l,i)];if(fo)flat(fo,"",r);rows.push(r)}));
  const cols=[];rows.forEach(r=>Object.keys(r).forEach(k=>{if(!cols.includes(k))cols.push(k)}));const q=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  dl("valuation-forms.csv","\ufeff"+cols.join(",")+"\n"+rows.map(r=>cols.map(c=>q(r[c])).join(",")).join("\n"),"text/csv");toast("Exported "+rows.length+" rows")}
 async function restore(o){if(!o||!o.P||!Array.isArray(o.P.layers)){toast("That file is not a Navigator Plus+ backup");return}await useProject(newId(),{P:o.P,V:null},nameFor((o.P.name||"Restored project")));pj=false;render();fitAll();toast("Backup restored as a new project")}
@@ -365,7 +379,7 @@ async function addFiles(files){const M={},low={};let nl=0;
   if(/\.zip$/i.test(nm)){try{const z=await unzip(buf);for(const k in z)M[k]=z[k]}catch(x){toast("Could not open "+nm+" as a zip")}}else M[nm]=new Uint8Array(buf)}
  for(const k in M)low[k.toLowerCase()]=k;const get=(b,e)=>M[low[(b+e).toLowerCase()]];
  const ask=async()=>{if(P.crs)return;const c=await pickCrs();if(c)P.crs=c};
- const push=L=>{L.col=PAL[P.layers.length%PAL.length];P.layers.push(L);nl++};
+ const push=L=>{L.col=PAL[P.layers.length%PAL.length];L.fm=L.hasP;P.layers.push(L);nl++};
  for(const k of Object.keys(M)){
   if(/\.shp$/i.test(k)){const b=k.slice(0,-4),dbf=get(b,".dbf");if(!dbf){toast("Missing .dbf for "+k.split("/").pop());continue}
    let enc="utf-8";const cpg=get(b,".cpg");if(cpg){enc=new TextDecoder().decode(cpg).trim();if(/^\d+$/.test(enc))enc="windows-"+enc}
@@ -376,9 +390,9 @@ async function addFiles(files){const M={},low={};let nl=0;
    for(const ln in r.lay){const fs=r.lay[ln];fs.forEach(f=>{f.a={CAD_layer:ln}});const L=mkLayer(ln,"dxf",fs,["CAD_layer"]);L.lbl=null;L.file=k.split("/").pop().replace(/\.dxf$/i,"");P.ce=P.ce||{};P.ce[L.file]=true;push(L)}
    if(sk.length)toast("Skipped unsupported CAD items: "+sk.join(", "))}}
  if(!nl){toast("No shapefile or DXF found. A shapefile needs .shp and .dbf (and .prj)");return}
- if(!P.fl){const f=P.layers.find(l=>l.hasP&&l.src==="shp")||P.layers.find(l=>l.hasP);if(f)P.fl=f.id}
+
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(x){}
- attachLabels();findHere();render();fitAll();sv();toast(nl+" layer"+(nl>1?"s":"")+" added")}
+ migrateFm();attachLabels();findHere();render();fitAll();sv();toast(nl+" layer"+(nl>1?"s":"")+" added")}
 // ---------- GPS ----------
 function gpsStop(){if(gw!=null&&navigator.geolocation)navigator.geolocation.clearWatch(gw);gw=null;removeEventListener("deviceorientationabsolute",onOri,true);removeEventListener("deviceorientation",onOri,true);gpsOn=false;follow=false}
 function onOri(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;if(h==null)return;cmp=Math.round(h);if(!mv)hd=cmp;rr()}
@@ -437,13 +451,13 @@ function drawTiles(x,px){const b=P.bm;if(!b||!P.crs)return;const ce=fromProj(V.c
   if(Math.max(q0[0],q1[0],q2[0],q3[0])<0||Math.min(q0[0],q1[0],q2[0],q3[0])>W||Math.max(q0[1],q1[1],q2[1],q3[1])<0||Math.min(q0[1],q1[1],q2[1],q3[1])>H)continue;
   const im=tileImg(b+z+"/"+xi+"/"+yi,tileUrl(b,z,xi,yi));if(!im.ok)continue;
   x.save();x.transform((q1[0]-q0[0])/256,(q1[1]-q0[1])/256,(q2[0]-q0[0])/256,(q2[1]-q0[1])/256,q0[0],q0[1]);x.drawImage(im,0,0,256.8,256.8);x.restore()}}
-const fd=m=>m>=1000?(m/1000).toFixed(3)+" km":m.toFixed(2)+" m";
+const fd=m=>fl(m);
 function snapPt(cx,cy){cx=cx==null?V.cx:cx;cy=cy==null?V.cy:cy;const tol=14/V.s;let b=null,bd=tol;for(const l of P.layers){if(!l.vis||l.bg)continue;for(const f of l.feats){if(f.k==="t"||f.b[0]-tol>cx||f.b[2]+tol<cx||f.b[1]-tol>cy||f.b[3]+tol<cy)continue;for(const r of f.g)for(const p of r){const d=Math.hypot(p[0]-cx,p[1]-cy);if(d<bd){bd=d;b=p}}}}return b}
 const mpt=()=>{const q=snapPt();return q?[q[0],q[1]]:[V.cx,V.cy]};
 function mres(){const p=ms.p,n=p.length;let d=0;for(let i=1;i<n;i++)d+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);let h="";
  if(ms.m==="d")h=n<2?"Place at least two points":"Distance <b>"+fd(d)+"</b>";
  else if(n<3)h="Place at least three points";
- else{let a=0;const pm=d+Math.hypot(p[0][0]-p[n-1][0],p[0][1]-p[n-1][1]);for(let i=0;i<n;i++){const q=p[(i+1)%n];a+=p[i][0]*q[1]-q[0]*p[i][1]}a=Math.abs(a/2);h="Area <b>"+a.toFixed(1)+" m\u00b2</b> \u00b7 "+(a/1e4).toFixed(4)+" ha \u00b7 "+(a/4046.8564224).toFixed(4)+" ac<br>Perimeter <b>"+fd(pm)+"</b>"}
+ else{let a=0;const pm=d+Math.hypot(p[0][0]-p[n-1][0],p[0][1]-p[n-1][1]);for(let i=0;i<n;i++){const q=p[(i+1)%n];a+=p[i][0]*q[1]-q[0]*p[i][1]}a=Math.abs(a/2);h="Area <b>"+fa(a)+"</b><br>Perimeter <b>"+fd(pm)+"</b>"}
  return h+"<br><span class=\"mut\">"+n+" point"+(n===1?"":"s")+" \u00b7 grid measurement in the project CRS</span>"}
 function tap(sx,sy){if(ms)return;const[e,n]=unproj(sx,sy);cur=[e,n];
  if(calm){calm=false;const q=snapPt(e,n)||[e,n];if(gps&&gps.raw){P.cal=[q[0]-gps.raw[0],q[1]-gps.raw[1]];pos=[q[0],q[1]];findHere();sv();toast("GPS calibrated: offset "+P.cal[0].toFixed(2)+" E, "+P.cal[1].toFixed(2)+" N")}else toast("Start My GPS first, then calibrate");render();return}
@@ -456,7 +470,7 @@ document.addEventListener("change",e=>{const t=e.target,p=t.dataset&&t.dataset.p
  else if(t.id==="fi"){const fs=[...t.files];t.value="";if(fs.length)addFiles(fs)}
  else if(t.id==="flt"){flt=t.value;render()}else if(t.id==="tsel"){tl=+t.value;render()}
  else if(t.dataset&&t.dataset.t){const k=t.dataset.t,i=+t.dataset.i;
-  if(k==="vis"){P.layers[i].vis=t.checked;findHere()}else if(k==="fl"){P.fl=P.layers[i].id;findHere()}else if(k==="lbl"){P.layers[i].lbl=t.value||null}else if(k==="bg"){const L=P.layers[i];L.bg=t.checked;if(L.bg){if(P.fl===L.id){P.fl=null;toast("This layer was the forms layer. Choose another forms layer.")}if(sel&&sel.l===i){sel=null;pop=false}}findHere()}else if(k==="gvis"){P.layers.forEach(L=>{if(L.file===t.dataset.f)L.vis=t.checked});findHere()}else if(k==="lbl0")lbl=t.checked;else if(k==="wb")P.wb=t.checked;else if(k==="nf")P.nf=t.checked;else if(k==="bm")P.bm=t.dataset.v||null;else if(k==="ekey"){try{localStorage.setItem("navplus-esrikey",t.value.trim())}catch(x){}tc.clear()}else if(k==="dsh"){P.dsh=P.dsh||Object.assign({},DSH);P.dsh[t.dataset.f]=+t.value||0}
+  if(k==="vis"){P.layers[i].vis=t.checked;findHere()}else if(k==="fl"){P.layers[i].fm=t.checked;findHere()}else if(k==="lbl"){P.layers[i].lbl=t.value||null}else if(k==="bg"){const L=P.layers[i];L.bg=t.checked;if(L.bg){if(sel&&sel.l===i){sel=null;pop=false}}findHere()}else if(k==="gvis"){P.layers.forEach(L=>{if(L.file===t.dataset.f)L.vis=t.checked});findHere()}else if(k==="ua"||k==="ul"){P.u=Object.assign({a:"m2",l:"m"},P.u||{});P.u[k==="ua"?"a":"l"]=t.dataset.v}else if(k==="lbl0")lbl=t.checked;else if(k==="wb")P.wb=t.checked;else if(k==="nf")P.nf=t.checked;else if(k==="bm")P.bm=t.dataset.v||null;else if(k==="ekey"){try{localStorage.setItem("navplus-esrikey",t.value.trim())}catch(x){}tc.clear()}else if(k==="dsh"){P.dsh=P.dsh||Object.assign({},DSH);P.dsh[t.dataset.f]=+t.value||0}
   sv();render()}});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a||a.disabled)return;const k=a.dataset.a,i=+a.dataset.i;
  if(k==="tab")tab=a.dataset.v;else if(k==="tool_locate")tool="locate";else if(k==="tool_explore")tool="explore";
@@ -473,10 +487,10 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a
  else if(k==="pjopen"){openProject(a.dataset.id);return}else if(k==="pjren"){renameProject(a.dataset.id);return}else if(k==="pjdel"){deleteProject(a.dataset.id);return}
  else if(k==="zin"){zoomBy(1.6);return}else if(k==="zout"){zoomBy(1/1.6);return}
  else if(k==="follow"){follow=!follow;if(follow&&pos){V.cx=pos[0];V.cy=pos[1]}}
- else if(k==="clear"){sel=null;pop=false}else if(k==="cp")cp=!cp;else if(k==="tbl")tbl=!tbl;
+ else if(k==="clear"){sel=null;pop=false}else if(k==="cp")cp=!cp;else if(k==="uo")uo=!uo;else if(k==="tbl")tbl=!tbl;
  else if(k==="row"){const li=+a.dataset.l;if(P.layers[li]&&!P.layers[li].bg){sel={l:li,i};pop=true;zoomSel()}}
  else if(k==="pclose")pop=false;
- else if(k==="gohere"){const L=LY();if(L){sel={l:P.layers.indexOf(L),i:here};pop=true;zoomSel()}}
+ else if(k==="gohere"){if(here){sel={l:here.l,i:here.i};pop=true;zoomSel()}}
  else if(k==="form"){if(sel){fm={l:sel.l,i:sel.i};bt=0;$("fmw").innerHTML=""}}
  else if(k==="fclose"){fm=null}
  else if(k==="addcrop"){FM(fk()).crops.push({name:"",desc:"",qty:""});sv();$("fmw").innerHTML=formHtml();const f=$("fb");if(f)f.querySelectorAll("details")[1].open=true}
@@ -499,7 +513,7 @@ addEventListener("resize",dirty);
  if(id&&PIDX.find(p=>p.id===id))s=await dbGet("p:"+id);
  if(!s&&PIDX.length){id=PIDX[0].id;s=await dbGet("p:"+id)}
  if(!s){const old=await dbGet("proj");id=newId();s=old&&old.P?old:{P:{layers:[],forms:{},crs:null,fl:null,wb:false},V:null};if(!s.P.name)s.P.name="My project";PIDX=[{id,n:s.P.name,u:Date.now()}]}
- PID=id;P=s.P;V=s.V||V;if(!P.name)P.name="My project";P.layers.forEach(l=>{if(!l.col)l.col=PAL[0]});await dbSet("cur",PID);attachLabels();await saveNow();
+ PID=id;P=s.P;V=s.V||V;if(!P.name)P.name="My project";P.layers.forEach(l=>{if(!l.col)l.col=PAL[0]});await dbSet("cur",PID);migrateFm();attachLabels();await saveNow();
  initMap();new ResizeObserver(dirty).observe($("mapbox"));render();draw();if(P.layers.length&&!V.set)fitAll();
  if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})})();
 
