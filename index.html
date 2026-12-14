@@ -157,30 +157,66 @@ function ll2utm(lat,lon,z,south,ea,ef){const a=ea||6378137,f=ef||1/298.257223563
  t=Math.sinh(Math.atanh(Math.sin(p))-e*Math.atanh(e*Math.sin(p))),xi=Math.atan2(t,Math.cos(l)),eta=Math.atanh(Math.sin(l)/Math.sqrt(1+t*t));
  let x=eta,y=xi;for(let j=1;j<=3;j++){x+=al[j-1]*Math.cos(2*j*xi)*Math.sinh(2*j*eta);y+=al[j-1]*Math.sin(2*j*xi)*Math.cosh(2*j*eta)}
  return[500000+k0*A*x,(south?1e7:0)+k0*A*y]}
-function readDxf(txt){const L=txt.split(/\r?\n/),ents=[];let sec="",cur=null;
+const hsv=(h,s,v)=>{const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return"#"+[f(5),f(3),f(1)].map(q=>("0"+Math.round(q*255).toString(16)).slice(-2)).join("")};
+const ACI=i=>{i=Math.abs(i);if(i===7)return"7";const b={1:"#ff0000",2:"#ffff00",3:"#00ff00",4:"#00ffff",5:"#0000ff",6:"#ff00ff",8:"#808080",9:"#c0c0c0"};if(b[i])return b[i];
+ if(i>=250&&i<=255){const g=("0"+[51,80,105,130,190,255][i-250].toString(16)).slice(-2);return"#"+g+g+g}
+ if(i>=10&&i<=249){const n=i-10,k=n%10;return hsv((n/10|0)*15,k%2?.5:1,[1,.8,.6,.5,.3][k>>1])}return"7"};
+const RGB=v=>"#"+("00000"+(+v&0xffffff).toString(16)).slice(-6);
+const LTP=n=>{n=(n||"").toUpperCase();return/^(CONTINUOUS|BYLAYER|BYBLOCK)?$/.test(n)?null:/CENTER|DASHDOT/.test(n)?[1.25,.25,.25,.25]:/PHANTOM/.test(n)?[1.25,.25,.25,.25,.25,.25]:/DOT/.test(n)?[0,.25]:/DASH|HIDDEN/.test(n)?[.5,.25]:null};
+function readDxf(txt){const L=txt.split(/\r?\n/),ents=[],tabs=[],blocks={};let sec="",cur=null,cb=null,lts=1,wantLt=false;
  for(let i=0;i+1<L.length;i+=2){const c=+L[i].trim(),v=L[i+1];
-  if(c===0){const t=v.trim();if(t==="SECTION"){sec="?";cur=null;continue}if(t==="ENDSEC"){sec="";cur=null;continue}if(sec==="ENT"){cur={t,c:[]};ents.push(cur)}else cur=null;continue}
-  if(c===2&&sec==="?"){sec=v.trim()==="ENTITIES"?"ENT":"x";continue}
+  if(c===9){wantLt=v.trim()==="$LTSCALE";continue}
+  if(wantLt&&c===40){lts=+v||1;wantLt=false;continue}
+  if(c===0){const t=v.trim();
+   if(t==="SECTION"){sec="?";cur=null;continue}if(t==="ENDSEC"){sec="";cur=null;continue}
+   if(sec==="ENT"){cur={t,c:[]};ents.push(cur)}
+   else if(sec==="TAB"&&(t==="LAYER"||t==="LTYPE")){cur={t,c:[]};tabs.push(cur)}
+   else if(sec==="BLK"){if(t==="BLOCK"){cur={t,c:[]};cb={o:cur,e:[]}}else if(t==="ENDBLK"){if(cb){const nm=((cb.o.c.find(q=>q[0]===2)||[0,""])[1]).trim();blocks[nm]=cb}cb=null;cur=null}else if(cb){cur={t,c:[]};cb.e.push(cur)}else cur=null}
+   else cur=null;continue}
+  if(c===2&&sec==="?"){const n=v.trim();sec=n==="ENTITIES"?"ENT":n==="TABLES"?"TAB":n==="BLOCKS"?"BLK":"x";continue}
   if(cur)cur.c.push([c,v])}
- const lay={},skip={},add=(ln,f)=>{(lay[ln]=lay[ln]||[]).push(f)};
- const lyr=e=>{const x=e.c.find(q=>q[0]===8);return x?x[1].trim():"0"};
- const cl=s=>s.replace(/\^J/g,"\n").replace(/\\[pP]/g,"\n").replace(/\\[A-Za-z][^;\\]*;/g,"").replace(/[{}]/g,"").replace(/\\\\/g,"\\").replace(/[ \t]+/g," ").replace(/ ?\n ?/g,"\n").trim();
- for(let i=0;i<ents.length;i++){const e=ents[i],t=e.t,ln=lyr(e),num=k=>{const x=e.c.find(q=>q[0]===k);return x?+x[1]:0};
-  if(t==="LWPOLYLINE"){const pts=[];let cx=null;for(const[c,v]of e.c){if(c===10)cx=+v;else if(c===20&&cx!=null){pts.push([cx,+v]);cx=null}}
-   if(pts.length>1)add(ln,{k:(num(70)&1)?"p":"l",g:[pts]})}
-  else if(t==="POLYLINE"){const pts=[];let j=i+1;while(j<ents.length&&ents[j].t==="VERTEX"){const v=ents[j];pts.push([+(v.c.find(q=>q[0]===10)||[0,0])[1],+(v.c.find(q=>q[0]===20)||[0,0])[1]]);j++}
-   if(pts.length>1)add(ln,{k:(num(70)&1)?"p":"l",g:[pts]});i=j-1}
-  else if(t==="LINE")add(ln,{k:"l",g:[[[num(10),num(20)],[num(11),num(21)]]]});
-  else if(t==="POINT")add(ln,{k:"pt",g:[[[num(10),num(20)]]]});
-  else if(t==="TEXT"||t==="MTEXT"){const s=t==="TEXT"?(e.c.find(q=>q[0]===1)||[0,""])[1]:e.c.filter(q=>q[0]===3).map(q=>q[1]).join("")+(e.c.find(q=>q[0]===1)||[0,""])[1];
-   const tx=cl(s);if(tx){const h=num(40)||2,ls=tx.split("\n"),mx=Math.max(...ls.map(u=>u.length));let hj=0,vj=0,ax=num(10),ay=num(20),rot=num(50)*Math.PI/180,W;
-    if(t==="MTEXT"){const a=num(71)||1;hj=[0,1,2][(a-1)%3];vj=[2,1,0][Math.floor((a-1)/3)];W=mx*.65*h;const rw=num(41);if(rw>0)W=Math.min(W,rw);if(e.c.some(q=>q[0]===11))rot=Math.atan2(num(21),num(11))}
-    else{const j1=num(72),j2=num(73);if(j1||j2){ax=num(11);ay=num(21)}hj=j1===1||j1===4?1:j1===2?2:0;vj=j1===4?1:j2===2?1:j2===3?2:0;W=mx*.65*h*(num(41)||1)}
-    const H=ls.length*h*1.5,x0=hj===0?0:hj===1?-W/2:-W,x1=x0+W,y0=vj===0?0:vj===1?-H/2:-H,y1=y0+H,co=Math.cos(rot),si=Math.sin(rot),
-     box=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(p=>[ax+p[0]*co-p[1]*si,ay+p[0]*si+p[1]*co]),cx=(box[0][0]+box[2][0])/2,cy=(box[0][1]+box[2][1])/2;
-    add(ln,{k:"t",g:[[[cx,cy]]],tx,h,box})}}
-  else if(t!=="VERTEX"&&t!=="SEQEND")skip[t]=(skip[t]||0)+1}
- return{lay,skip}}
+ const G=(e,k)=>{const x=e.c.find(q=>q[0]===k);return x?x[1]:undefined},N=(e,k,d)=>{const x=G(e,k);return x===undefined?(d===undefined?0:d):+x};
+ const lc={},lt={};
+ for(const e of tabs){const nm=(G(e,2)||"").trim();if(e.t==="LTYPE"){const d=e.c.filter(q=>q[0]===49).map(q=>Math.abs(+q[1]));lt[nm.toUpperCase()]=d.length?d.map(u=>u*lts):LTP(nm)}
+  else{const co=N(e,62,7),tc=G(e,420);lc[nm]={cl:tc!==undefined?RGB(tc):ACI(co),off:co<0||(N(e,70)&1)===1,lt:(G(e,6)||"").trim().toUpperCase()}}}
+ const ld=n=>{n=(n||"").trim().toUpperCase();if(!n||n==="BYLAYER"||n==="BYBLOCK")return undefined;return lt[n]!==undefined?lt[n]:LTP(n)};
+ const lay={},skip={},ord=[];const add=(ln,f)=>{if(!lay[ln])lay[ln]=[];lay[ln].push(f)};
+ const cl0=s=>s.replace(/\^J/g,"\n").replace(/\\[pP]/g,"\n").replace(/\\[A-Za-z][^;\\]*;/g,"").replace(/[{}]/g,"").replace(/\\\\/g,"\\").replace(/[ \t]+/g," ").replace(/ ?\n ?/g,"\n").trim();
+ const IDM={a:1,b:0,c:0,d:1,e:0,f:0};
+ const mul=(P,C)=>({a:P.a*C.a+P.c*C.b,b:P.b*C.a+P.d*C.b,c:P.a*C.c+P.c*C.d,d:P.b*C.c+P.d*C.d,e:P.a*C.e+P.c*C.f+P.e,f:P.b*C.e+P.d*C.f+P.f});
+ const arc=(cx,cy,r,a0,sw,close)=>{const n=Math.max(4,Math.ceil(Math.abs(sw)/(Math.PI/36))),o=[];for(let k=0;k<=n;k++){const a=a0+sw*k/n;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return o};
+ const bulgeSeg=(a,b,bu)=>{const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(!bu||!d)return[];const th=4*Math.atan(bu),e=(d/2)/Math.tan(th/2),cx=(a[0]+b[0])/2-dy/d*e,cy=(a[1]+b[1])/2+dx/d*e,r=Math.hypot(a[0]-cx,a[1]-cy),a0=Math.atan2(a[1]-cy,a[0]-cx),n=Math.max(2,Math.ceil(Math.abs(th)/(Math.PI/36))),o=[];for(let k=1;k<n;k++){const q=a0+th*k/n;o.push([cx+r*Math.cos(q),cy+r*Math.sin(q)])}return o};
+ const verts=(vs,closed)=>{const o=[];vs.forEach((v,i)=>{o.push([v.x,v.y]);const nx=vs[(i+1)%vs.length];if(v.b&&(closed||i<vs.length-1))o.push(...bulgeSeg([v.x,v.y],[nx.x,nx.y],v.b))});return o};
+ function emitList(list,M,ctx,depth){for(let i=0;i<list.length;i++){const e=list[i],t=e.t;let ln=(G(e,8)||"0").trim();if(ln==="0"&&ctx)ln=ctx.ln;
+  const aci=G(e,62)===undefined?256:+G(e,62),tcv=G(e,420),lcol=()=>(lc[ln]?lc[ln].cl:"7");
+  const cl=tcv!==undefined?RGB(tcv):(aci===0&&ctx)?ctx.cl:(aci===256||aci===0)?lcol():ACI(aci);
+  let dash=ld(G(e,6));if(dash===undefined&&lc[ln]&&lc[ln].lt)dash=ld(lc[ln].lt);if(dash===undefined&&ctx&&ctx.ld)dash=ctx.ld;
+  const T=p=>[M.a*p[0]+M.c*p[1]+M.e,M.b*p[0]+M.d*p[1]+M.f],mk=(k,pts,ex)=>{const f=Object.assign({k,g:[pts.map(T)],cl},ex||{});if(dash&&k!=="pt")f.ld=dash;if(!lay[ln])ord.push(ln);add(ln,f)};
+  if(t==="LWPOLYLINE"){const vs=[];let cx=null;for(const[c,v]of e.c){if(c===10)cx=+v;else if(c===20&&cx!=null){vs.push({x:cx,y:+v,b:0});cx=null}else if(c===42&&vs.length)vs[vs.length-1].b=+v}
+   const cl2=(N(e,70)&1)===1;if(vs.length>1)mk(cl2?"p":"l",verts(vs,cl2))}
+  else if(t==="POLYLINE"){const vs=[];let j=i+1;while(j<list.length&&list[j].t==="VERTEX"){vs.push({x:N(list[j],10),y:N(list[j],20),b:N(list[j],42)});j++}
+   const cl2=(N(e,70)&1)===1;if(vs.length>1)mk(cl2?"p":"l",verts(vs,cl2));i=j-1}
+  else if(t==="LINE")mk("l",[[N(e,10),N(e,20)],[N(e,11),N(e,21)]]);
+  else if(t==="POINT")mk("pt",[[N(e,10),N(e,20)]]);
+  else if(t==="CIRCLE")mk("l",arc(N(e,10),N(e,20),N(e,40),0,2*Math.PI));
+  else if(t==="ARC"){let a0=N(e,50)*Math.PI/180,a1=N(e,51)*Math.PI/180,sw=a1-a0;while(sw<=0)sw+=2*Math.PI;mk("l",arc(N(e,10),N(e,20),N(e,40),a0,sw))}
+  else if(t==="ELLIPSE"){const cx=N(e,10),cy=N(e,20),mx=N(e,11),my=N(e,21),ra=N(e,40,1),s0=N(e,41,0),s1=N(e,42,2*Math.PI),o=[];let sw=s1-s0;if(sw<=0)sw+=2*Math.PI;const n=Math.max(8,Math.ceil(sw/(Math.PI/36)));for(let k=0;k<=n;k++){const a=s0+sw*k/n;o.push([cx+mx*Math.cos(a)-my*ra*Math.sin(a),cy+my*Math.cos(a)+mx*ra*Math.sin(a)])}mk("l",o)}
+  else if(t==="TEXT"||t==="MTEXT"){const s=t==="TEXT"?(G(e,1)||""):e.c.filter(q=>q[0]===3).map(q=>q[1]).join("")+(G(e,1)||""),tx=cl0(s);
+   if(tx){const h0=N(e,40)||2,sy=Math.hypot(M.c,M.d),h=h0*sy,ls=tx.split("\n"),mx=Math.max(...ls.map(u=>u.length));let hj=0,vj=0,ax=N(e,10),ay=N(e,20),rot=N(e,50)*Math.PI/180,W;
+    if(t==="MTEXT"){const a=N(e,71)||1;hj=[0,1,2][(a-1)%3];vj=[2,1,0][Math.floor((a-1)/3)];W=mx*.75*h0;const rw=N(e,41);if(rw>0)W=Math.min(W,rw);if(e.c.some(q=>q[0]===11))rot=Math.atan2(N(e,21),N(e,11))}
+    else{const j1=N(e,72),j2=N(e,73);if(j1||j2){ax=N(e,11);ay=N(e,21)}hj=j1===1||j1===4?1:j1===2?2:0;vj=j1===4?1:j2===2?1:j2===3?2:0;W=mx*.75*h0*(N(e,41)||1)}
+    const lh=h0*1.67,H=(ls.length-1)*lh+h0*1.2,x0=hj===0?0:hj===1?-W/2:-W,x1=x0+W,y0=vj===0?0:vj===1?-H/2:-H,y1=y0+H,co=Math.cos(rot),si=Math.sin(rot),
+     loc=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(p=>[ax+p[0]*co-p[1]*si,ay+p[0]*si+p[1]*co]),box=loc.map(T),an=T([ax,ay]);
+    if(!lay[ln])ord.push(ln);add(ln,{k:"t",g:[box],tx,h,box,ax:an[0],ay:an[1],hj,vj,rot:rot+Math.atan2(M.b,M.a),cl})}}
+  else if(t==="INSERT"||t==="DIMENSION"){const nm=(G(e,2)||"").trim(),B=blocks[nm];if(!B||depth>5){if(!B)skip[t]=(skip[t]||0)+1;continue}
+   let Mc;const bx=N(B.o,10),by=N(B.o,20);
+   if(t==="INSERT"){const sx=N(e,41,1),sy=N(e,42,1),r=N(e,50)*Math.PI/180,co=Math.cos(r),si=Math.sin(r),a=sx*co,b=sx*si,c=-sy*si,d=sy*co;Mc=mul(M,{a,b,c,d,e:N(e,10)-(a*bx+c*by),f:N(e,20)-(b*bx+d*by)})}
+   else Mc=M;
+   emitList(B.e,Mc,{ln,cl,ld:dash},depth+1)}
+  else if(t!=="VERTEX"&&t!=="SEQEND"&&t!=="ATTRIB"&&t!=="ATTDEF")skip[t]=(skip[t]||0)+1}}
+ emitList(ents,IDM,null,0);
+ return{lay,skip,lc,ord}}
+
 // ---------- layer building ----------
 const shoe=r=>{let a=0;for(let k=0;k<r.length;k++){const p=r[k],q=r[(k+1)%r.length];a+=p[0]*q[1]-q[0]*p[1]}return Math.abs(a/2)};
 function finishFeat(f){let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;for(const r of f.g)for(const p of r){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}
@@ -251,22 +287,25 @@ function draw(){const c=$("map");if(!c)return;const dpr=window.devicePixelRatio|
  const on=f=>{const q=px(f.c[0],f.c[1]),rd=Math.hypot(f.b[2]-f.b[0],f.b[3]-f.b[1])*s/2+6;return q[0]>-rd&&q[0]<W+rd&&q[1]>-rd&&q[1]<H+rd};
  const path=(gg,cl)=>{for(const r of gg){r.forEach((p,i)=>{const q=px(p[0],p[1]);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});if(cl)x.closePath()}};
  drawTiles(x,px);x.lineJoin="round";x.lineCap="round";
- const polyD=(l,f,i,isF)=>{x.beginPath();path(f.g,true);const st=isF?stat(l,i):"none",hl=isF&&P.nf&&st!=="none";if(isF&&!P.nf){x.fillStyle=C(st);x.globalAlpha=P.bm?.4:1;x.fill("evenodd");x.globalAlpha=1}x.strokeStyle=hl?C(st):isF?stk:l.col;x.lineWidth=hl?3:isF?1.2:1.4;x.stroke()};
+ x.fillStyle=bg;const bgn=parseInt(String(x.fillStyle).slice(1),16),bgl=((bgn>>16&255)*.299+(bgn>>8&255)*.587+(bgn&255)*.114)/255,cc=c=>c==="7"?ink:c==="#ffffff"&&bgl>.6?"#000000":c==="#000000"&&bgl<.4?"#ffffff":c,dsh=(l,f)=>l.src==="dxf"&&f.ld?f.ld.map(v=>Math.max(1,v*s)):[];
+ const polyD=(l,f,i,isF)=>{const dx=l.src==="dxf";x.beginPath();path(f.g,true);const st=isF?stat(l,i):"none",hl=isF&&P.nf&&st!=="none";if(isF&&!P.nf&&!(dx&&st==="none")){x.fillStyle=C(st);x.globalAlpha=P.bm?.4:1;x.fill("evenodd");x.globalAlpha=1}x.strokeStyle=hl?C(st):dx?cc(f.cl||l.col):isF?stk:l.col;x.lineWidth=hl?3:dx?1:isF?1.2:1.4;x.setLineDash(dsh(l,f));x.stroke();x.setLineDash([])};
  const FP=[];P.layers.forEach(l=>{if(l.vis&&isFL(l))l.feats.forEach((f,i)=>{if(f.k==="p"&&on(f))FP.push([l,f,i,(f.b[2]-f.b[0])*(f.b[3]-f.b[1])])})});
  FP.sort((a,b)=>b[3]-a[3]).forEach(q=>polyD(q[0],q[1],q[2],true));
  P.layers.forEach(l=>{if(!l.vis)return;
   l.feats.forEach((f,i)=>{if(f.k==="t"||!on(f))return;
    if(f.k==="p"){if(!isFL(l))polyD(l,f,i,false)}
-   else if(f.k==="l"){x.beginPath();path(f.g,false);x.strokeStyle=l.col;x.lineWidth=1.4;x.stroke()}
-   else{x.fillStyle=l.col;for(const p of f.g[0]){const q=px(p[0],p[1]);x.beginPath();x.arc(q[0],q[1],3,0,7);x.fill()}}});
+   else if(f.k==="l"){const dx=l.src==="dxf";x.beginPath();path(f.g,false);x.strokeStyle=dx?cc(f.cl||l.col):l.col;x.lineWidth=dx?1:1.4;x.setLineDash(dsh(l,f));x.stroke();x.setLineDash([])}
+   else{x.fillStyle=l.src==="dxf"?cc(f.cl||l.col):l.col;for(const p of f.g[0]){const q=px(p[0],p[1]);x.beginPath();x.arc(q[0],q[1],3,0,7);x.fill()}}});
  });
- if(sel&&P.layers[sel.l]&&P.layers[sel.l].vis){const f=P.layers[sel.l].feats[sel.i];if(f){x.beginPath();path(f.g,f.k==="p");if(f.k==="p"){x.fillStyle=C("sf");x.fill("evenodd")}x.strokeStyle=C("sl");x.lineWidth=3;x.stroke()}}
+ if(sel&&P.layers[sel.l]&&P.layers[sel.l].vis){const f=P.layers[sel.l].feats[sel.i];if(f){x.beginPath();path(f.g,f.k==="p"||f.k==="t");if(f.k==="p"){x.fillStyle=C("sf");x.fill("evenodd")}x.strokeStyle=C("sl");x.lineWidth=3;x.stroke()}}
  x.textAlign="center";x.textBaseline="middle";x.font="12px 'Segoe UI',system-ui,sans-serif";x.lineWidth=3;x.strokeStyle=bg;x.fillStyle=ink;
  const used=[],T=(t,q)=>{const ls=t.split("\n"),hg=parseInt(x.font)||12,lh=hg*1.15,w=Math.max(...ls.map(u=>x.measureText(u).width)),h=lh*ls.length;let cx=q[0];if(cx>0&&cx<W)cx=Math.min(Math.max(cx,w/2+4),W-w/2-4);
   const r=[cx-w/2,q[1]-h/2,cx+w/2,q[1]+h/2];for(const u of used)if(r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1])return;used.push(r);ls.forEach((u,i)=>{const yy=q[1]-h/2+lh*(i+.5);x.strokeText(u,cx,yy);x.fillText(u,cx,yy)})};
  const fnt=n=>n+"px 'Segoe UI',system-ui,sans-serif";
- P.layers.forEach(l=>{if(!l.vis)return;l.feats.forEach(f=>{if(f.k==="t"&&on(f)){x.font=fnt(Math.round(Math.max(11,Math.min(30,(f.h||2)*s))));T(f.tx,px(f.c[0],f.c[1]))}})});
- P.layers.forEach(l=>{if(!l.vis||!lbl||!l.lbl)return;l.feats.forEach((f,i)=>{if(f.k==="p"&&on(f)&&(f.b[2]-f.b[0])*s>26){x.font=fnt(12);T(lab(l,f,i),px(f.c[0],f.c[1]))}})});
+ P.layers.forEach(l=>{if(!l.vis)return;l.feats.forEach(f=>{if(f.k!=="t"||!on(f))return;const h=f.h||2,em=h*s*1.4;if(em<1.5)return;const ok=f.ax!=null,a=px(ok?f.ax:f.c[0],ok?f.ay:f.c[1]),hj=ok?f.hj:1,vj=ok?f.vj:1,ls=f.tx.split("\n"),n=ls.length,lh=h*1.67*s,hs=h*s,H=(n-1)*lh+hs;
+  x.save();x.translate(a[0],a[1]);x.rotate(V.r-(f.rot||0));x.font=fnt(em);x.fillStyle=cc(f.cl||l.col);x.textAlign=hj===1?"center":hj===2?"right":"left";x.textBaseline="alphabetic";
+  ls.forEach((u,i)=>x.fillText(u,0,(vj===2?hs:vj===1?hs-H/2:-(n-1)*lh)+i*lh));x.restore()})});
+ P.layers.forEach(l=>{if(!l.vis||!lbl||!l.lbl||l.src==="dxf")return;l.feats.forEach((f,i)=>{if(f.k==="p"&&on(f)&&(f.b[2]-f.b[0])*s>26){x.font=fnt(12);T(lab(l,f,i),px(f.c[0],f.c[1]))}})});
  if(ms){const sp=snapPt(),ce=sp||[V.cx,V.cy],pts=ms.p.concat([ce]),mc="#e8590c";x.strokeStyle=mc;x.fillStyle="rgba(232,89,12,.16)";x.lineWidth=2.2;
   if(pts.length>1){x.beginPath();pts.forEach((p,i)=>{const q=px(p[0],p[1]);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});if(ms.m==="a"&&pts.length>2){x.closePath();x.fill()}x.stroke()}
   x.fillStyle="#fff";ms.p.forEach(p=>{const q=px(p[0],p[1]);x.beginPath();x.arc(q[0],q[1],4.5,0,7);x.fill();x.stroke()});
@@ -299,7 +338,7 @@ function hit(e,n){const tol=12/V.s,ls=P.layers;
  const pass=(test,only)=>{for(let li=ls.length-1;li>=0;li--){const l=ls[li];if(!l.vis||l.bg||(only&&!only(l)))continue;for(let i=0;i<l.feats.length;i++){const f=l.feats[i];if(test(f,l))return{l:li,i}}}return null};
  const poly=f=>f.k==="p"&&e>=f.b[0]&&e<=f.b[2]&&n>=f.b[1]&&n<=f.b[3]&&inside(f,e,n);
  let fb=null,fa0=1/0;for(let li=ls.length-1;li>=0;li--){const l=ls[li];if(!l.vis||!isFL(l))continue;for(let i=0;i<l.feats.length;i++){const f=l.feats[i];if(poly(f)){const a=(f.b[2]-f.b[0])*(f.b[3]-f.b[1]);if(a<fa0){fa0=a;fb={l:li,i}}}}}
- return fb||pass(f=>f.k==="l"&&dseg(f,e,n)<tol)||pass(f=>f.k==="p"&&dseg(f,e,n)<tol)||pass(f=>f.k==="pt"&&f.g[0].some(p=>Math.hypot(p[0]-e,p[1]-n)<tol))||pass(poly)||pass(f=>f.k==="t"&&Math.hypot(f.c[0]-e,f.c[1]-n)<tol*2)}
+ return fb||pass(f=>f.k==="l"&&dseg(f,e,n)<tol)||pass(f=>f.k==="p"&&dseg(f,e,n)<tol)||pass(f=>f.k==="pt"&&f.g[0].some(p=>Math.hypot(p[0]-e,p[1]-n)<tol))||pass(poly)||pass(f=>f.k==="t"&&e>=f.b[0]-tol&&e<=f.b[2]+tol&&n>=f.b[1]-tol&&n<=f.b[3]+tol)}
 function findHere(){here=null;if(!pos)return;let ba=1/0;P.layers.forEach((l,li)=>{if(!isFL(l))return;l.feats.forEach((f,i)=>{if(f.k==="p"&&pos[0]>=f.b[0]&&pos[0]<=f.b[2]&&pos[1]>=f.b[1]&&pos[1]<=f.b[3]){const a=(f.b[2]-f.b[0])*(f.b[3]-f.b[1]);if(a<ba&&inside(f,pos[0],pos[1])){ba=a;here={l:li,i}}}})})}
 // ---------- UI ----------
 function ribbon(){
@@ -379,7 +418,7 @@ async function addFiles(files){const M={},low={};let nl=0;
   if(/\.zip$/i.test(nm)){try{const z=await unzip(buf);for(const k in z)M[k]=z[k]}catch(x){toast("Could not open "+nm+" as a zip")}}else M[nm]=new Uint8Array(buf)}
  for(const k in M)low[k.toLowerCase()]=k;const get=(b,e)=>M[low[(b+e).toLowerCase()]];
  const ask=async()=>{if(P.crs)return;const c=await pickCrs();if(c)P.crs=c};
- const push=L=>{L.col=PAL[P.layers.length%PAL.length];L.fm=L.hasP;P.layers.push(L);nl++};
+ const push=L=>{L.col=L.cadCol||PAL[P.layers.length%PAL.length];L.fm=L.hasP;P.layers.push(L);nl++};
  for(const k of Object.keys(M)){
   if(/\.shp$/i.test(k)){const b=k.slice(0,-4),dbf=get(b,".dbf");if(!dbf){toast("Missing .dbf for "+k.split("/").pop());continue}
    let enc="utf-8";const cpg=get(b,".cpg");if(cpg){enc=new TextDecoder().decode(cpg).trim();if(/^\d+$/.test(enc))enc="windows-"+enc}
@@ -387,7 +426,7 @@ async function addFiles(files){const M={},low={};let nl=0;
    if(cr){if(!P.crs)P.crs=cr;else if(P.crs.z!==cr.z||P.crs.s!==cr.s||(P.crs.d||"wgs84")!==(cr.d||"wgs84"))toast("This layer uses a different zone or datum, so it may not line up")}else if(!P.crs)await ask();
    const feats=[];sh.forEach((s,i)=>{if(s)feats.push({...s,a:d.rows[i]||{}})});push(mkLayer(k.split("/").pop().replace(/\.shp$/i,""),"shp",feats,d.f))}
   else if(/\.dxf$/i.test(k)){await ask();const r=readDxf(new TextDecoder().decode(M[k])),sk=Object.keys(r.skip);
-   for(const ln in r.lay){const fs=r.lay[ln];fs.forEach(f=>{f.a={CAD_layer:ln}});const L=mkLayer(ln,"dxf",fs,["CAD_layer"]);L.lbl=null;L.file=k.split("/").pop().replace(/\.dxf$/i,"");P.ce=P.ce||{};P.ce[L.file]=true;push(L)}
+   for(const ln in r.lay){const fs=r.lay[ln];fs.forEach(f=>{f.a={CAD_layer:ln}});const L=mkLayer(ln,"dxf",fs,["CAD_layer"]);L.lbl=null;L.cadCol=(r.lc[ln]||{}).cl||"7";if(r.lc[ln]&&r.lc[ln].off)L.vis=false;L.file=k.split("/").pop().replace(/\.dxf$/i,"");P.ce=P.ce||{};P.ce[L.file]=true;push(L)}
    if(sk.length)toast("Skipped unsupported CAD items: "+sk.join(", "))}}
  if(!nl){toast("No shapefile or DXF found. A shapefile needs .shp and .dbf (and .prj)");return}
 
