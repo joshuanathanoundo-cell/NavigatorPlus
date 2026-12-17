@@ -189,13 +189,13 @@ function readDxf(txt){const L=txt.split(/\r?\n/),ents=[],tabs=[],blocks={};let s
  const verts=(vs,closed)=>{const o=[];vs.forEach((v,i)=>{o.push([v.x,v.y]);const nx=vs[(i+1)%vs.length];if(v.b&&(closed||i<vs.length-1))o.push(...bulgeSeg([v.x,v.y],[nx.x,nx.y],v.b))});return o};
  function emitList(list,M,ctx,depth){for(let i=0;i<list.length;i++){const e=list[i],t=e.t;let ln=(G(e,8)||"0").trim();if(ln==="0"&&ctx)ln=ctx.ln;
   const aci=G(e,62)===undefined?256:+G(e,62),tcv=G(e,420),lcol=()=>(lc[ln]?lc[ln].cl:"7");
-  const cl=tcv!==undefined?RGB(tcv):(aci===0&&ctx)?ctx.cl:(aci===256||aci===0)?lcol():ACI(aci);
+  const cl=tcv!==undefined?RGB(tcv):aci===0?(ctx?ctx.cl:"7"):aci===256?lcol():ACI(aci);
   let dash=ld(G(e,6));if(dash===undefined&&lc[ln]&&lc[ln].lt)dash=ld(lc[ln].lt);if(dash===undefined&&ctx&&ctx.ld)dash=ctx.ld;
   const T=p=>[M.a*p[0]+M.c*p[1]+M.e,M.b*p[0]+M.d*p[1]+M.f],mk=(k,pts,ex)=>{const f=Object.assign({k,g:[pts.map(T)],cl},ex||{});if(dash&&k!=="pt")f.ld=dash;if(!lay[ln])ord.push(ln);add(ln,f)};
   if(t==="LWPOLYLINE"){const vs=[];let cx=null;for(const[c,v]of e.c){if(c===10)cx=+v;else if(c===20&&cx!=null){vs.push({x:cx,y:+v,b:0});cx=null}else if(c===42&&vs.length)vs[vs.length-1].b=+v}
-   const cl2=(N(e,70)&1)===1;if(vs.length>1)mk(cl2?"p":"l",verts(vs,cl2))}
+   const cl2=(N(e,70)&1)===1,cw=N(e,43)*Math.hypot(M.a,M.b);if(vs.length>1)mk(cl2?"p":"l",verts(vs,cl2),cw>0?{lw:cw}:undefined)}
   else if(t==="POLYLINE"){const vs=[];let j=i+1;while(j<list.length&&list[j].t==="VERTEX"){vs.push({x:N(list[j],10),y:N(list[j],20),b:N(list[j],42)});j++}
-   const cl2=(N(e,70)&1)===1;if(vs.length>1)mk(cl2?"p":"l",verts(vs,cl2));i=j-1}
+   const cl2=(N(e,70)&1)===1,cw=N(e,40)*Math.hypot(M.a,M.b);if(vs.length>1)mk(cl2?"p":"l",verts(vs,cl2),cw>0?{lw:cw}:undefined);i=j-1}
   else if(t==="LINE")mk("l",[[N(e,10),N(e,20)],[N(e,11),N(e,21)]]);
   else if(t==="POINT")mk("pt",[[N(e,10),N(e,20)]]);
   else if(t==="CIRCLE")mk("l",arc(N(e,10),N(e,20),N(e,40),0,2*Math.PI));
@@ -287,14 +287,14 @@ function draw(){const c=$("map");if(!c)return;const dpr=window.devicePixelRatio|
  const on=f=>{const q=px(f.c[0],f.c[1]),rd=Math.hypot(f.b[2]-f.b[0],f.b[3]-f.b[1])*s/2+6;return q[0]>-rd&&q[0]<W+rd&&q[1]>-rd&&q[1]<H+rd};
  const path=(gg,cl)=>{for(const r of gg){r.forEach((p,i)=>{const q=px(p[0],p[1]);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});if(cl)x.closePath()}};
  drawTiles(x,px);x.lineJoin="round";x.lineCap="round";
- x.fillStyle=bg;const bgn=parseInt(String(x.fillStyle).slice(1),16),bgl=((bgn>>16&255)*.299+(bgn>>8&255)*.587+(bgn&255)*.114)/255,cc=c=>c==="7"?ink:c==="#ffffff"&&bgl>.6?"#000000":c==="#000000"&&bgl<.4?"#ffffff":c,dsh=(l,f)=>l.src==="dxf"&&f.ld?f.ld.map(v=>Math.max(1,v*s)):[];
- const polyD=(l,f,i,isF)=>{const dx=l.src==="dxf";x.beginPath();path(f.g,true);const st=isF?stat(l,i):"none",hl=isF&&P.nf&&st!=="none";if(isF&&!P.nf&&!(dx&&st==="none")){x.fillStyle=C(st);x.globalAlpha=P.bm?.4:1;x.fill("evenodd");x.globalAlpha=1}x.strokeStyle=hl?C(st):dx?cc(f.cl||l.col):isF?stk:l.col;x.lineWidth=hl?3:dx?1:isF?1.2:1.4;x.setLineDash(dsh(l,f));x.stroke();x.setLineDash([])};
+ x.fillStyle=bg;const bgn=parseInt(String(x.fillStyle).slice(1),16),bgl=((bgn>>16&255)*.299+(bgn>>8&255)*.587+(bgn&255)*.114)/255,cc=c=>c==="7"?(bgl>.6?"#000000":"#ffffff"):c==="#ffffff"&&bgl>.6?"#000000":c==="#000000"&&bgl<.4?"#ffffff":c,dsh=(l,f)=>l.src==="dxf"&&f.ld?f.ld.map(v=>Math.max(1,v*s)):[];
+ const polyD=(l,f,i,isF)=>{const dx=l.src==="dxf";x.beginPath();path(f.g,true);const st=isF?stat(l,i):"none",hl=isF&&P.nf&&st!=="none";if(isF&&!P.nf&&!(dx&&st==="none")){x.fillStyle=C(st);x.globalAlpha=P.bm?.4:1;x.fill("evenodd");x.globalAlpha=1}x.strokeStyle=hl?C(st):dx?cc(f.cl||l.col):isF?stk:l.col;x.lineWidth=hl?3:dx?Math.min(40,Math.max(1,(f.lw||0)*s)):isF?1.2:1.4;x.setLineDash(dsh(l,f));x.stroke();x.setLineDash([])};
  const FP=[];P.layers.forEach(l=>{if(l.vis&&isFL(l))l.feats.forEach((f,i)=>{if(f.k==="p"&&on(f))FP.push([l,f,i,(f.b[2]-f.b[0])*(f.b[3]-f.b[1])])})});
  FP.sort((a,b)=>b[3]-a[3]).forEach(q=>polyD(q[0],q[1],q[2],true));
  P.layers.forEach(l=>{if(!l.vis)return;
   l.feats.forEach((f,i)=>{if(f.k==="t"||!on(f))return;
    if(f.k==="p"){if(!isFL(l))polyD(l,f,i,false)}
-   else if(f.k==="l"){const dx=l.src==="dxf";x.beginPath();path(f.g,false);x.strokeStyle=dx?cc(f.cl||l.col):l.col;x.lineWidth=dx?1:1.4;x.setLineDash(dsh(l,f));x.stroke();x.setLineDash([])}
+   else if(f.k==="l"){const dx=l.src==="dxf";x.beginPath();path(f.g,false);x.strokeStyle=dx?cc(f.cl||l.col):l.col;x.lineWidth=dx?Math.min(40,Math.max(1,(f.lw||0)*s)):1.4;x.setLineDash(dsh(l,f));x.stroke();x.setLineDash([])}
    else{x.fillStyle=l.src==="dxf"?cc(f.cl||l.col):l.col;for(const p of f.g[0]){const q=px(p[0],p[1]);x.beginPath();x.arc(q[0],q[1],3,0,7);x.fill()}}});
  });
  if(sel&&P.layers[sel.l]&&P.layers[sel.l].vis){const f=P.layers[sel.l].feats[sel.i];if(f){x.beginPath();path(f.g,f.k==="p"||f.k==="t");if(f.k==="p"){x.fillStyle=C("sf");x.fill("evenodd")}x.strokeStyle=C("sl");x.lineWidth=3;x.stroke()}}
@@ -370,7 +370,7 @@ function layRow(L,i){return `<div class="tr1"${L.file?' style="padding-left:28px
   ${L.fields.length&&L.src==="shp"||L.hasP?`<label style="margin:6px 0 0 30px">Label by<select data-t="lbl" data-i="${i}"><option value="">(none)</option>${L.fields.map(k=>`<option${k===L.lbl?" selected":""}>${esc(k)}</option>`).join("")}</select></label>`:""}</div>`}
 function layersHtml(){const out=[],seen={};P.layers.forEach((L,i)=>{if(!L.file){out.push(layRow(L,i));return}if(seen[L.file])return;seen[L.file]=1;
   const kids=[];P.layers.forEach((M,j)=>{if(M.file===L.file)kids.push([M,j])});const open=!!(P.ce&&P.ce[L.file]),nb=kids.filter(q=>q[0].bg).length;
-  out.push(`<div class="tr1" style="background:var(--hdr)"><label class="ck" style="margin:0"><input type="checkbox" data-t="gvis" data-f="${esc(L.file)}"${kids.every(q=>q[0].vis)?" checked":""}><span style="flex:1"><b>${esc(L.file)}.dxf</b> <span class="mut">${kids.length} layers${nb?" \u00b7 "+nb+" background":""}</span></span><button class="x" data-a="gtog" data-f="${esc(L.file)}" aria-label="Show or hide the layers of this file" style="width:34px;height:34px">${open?"\u25be":"\u25b8"}</button><button class="x" data-a="grm" data-f="${esc(L.file)}" aria-label="Remove file" style="width:34px;height:34px">\u2715</button></label></div>`);
+  out.push(`<div class="tr1" style="background:var(--hdr)"><label class="ck" style="margin:0"><input type="checkbox" data-t="gvis" data-f="${esc(L.file)}"${kids.every(q=>q[0].vis)?" checked":""}><span style="flex:1"><b>${esc(L.file)}.dxf</b> <span class="mut">${kids.length} layers${nb?" \u00b7 "+nb+" background":""}</span></span><button class="x" data-a="gtog" data-f="${esc(L.file)}" aria-label="Show or hide the layers of this file" style="width:34px;height:34px">${open?"\u25be":"\u25b8"}</button><button class="x" data-a="grm" data-f="${esc(L.file)}" aria-label="Remove file" style="width:34px;height:34px">\u2715</button></label>${open?`<div style="margin:8px 0 0 30px;display:flex;gap:6px;flex-wrap:wrap"><button class="tbtn" data-a="gfon" data-f="${esc(L.file)}">Forms on, all layers</button><button class="tbtn" data-a="gfoff" data-f="${esc(L.file)}">Forms off, all layers</button></div>`:""}</div>`);
   if(open)kids.forEach(([M,j])=>out.push(layRow(M,j)))});return out.join("")}
 function cpHtml(){const FS=P.layers.filter(isFL),l=FS.length,cnt=s=>FS.reduce((a,L)=>a+L.feats.filter((f,i)=>f.k==="p"&&stat(L,i)===s).length,0);
  return `<div class="cpn"><div class="ft"><b>Contents</b><button class="x" data-a="cp" aria-label="Close">\u2715</button></div><div class="cb"><div class="tr0">Layers</div>${P.layers.length?"":`<div class="tr1 mut">No layers yet. Use Project \u203a Add layer.</div>`}${layersHtml()}
@@ -538,6 +538,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-a]");if(!a
  else if(k==="add"){$("fi").click();return}
  else if(k==="csv"){csv();return}
  else if(k==="backup"){dl((P.name||"navigator-plus").replace(/[^\w-]+/g,"_")+"-backup.json",JSON.stringify({app:"navigator-plus",P}),"application/json");toast("Backup downloaded");return}
+ else if(k==="gfon"||k==="gfoff"){P.layers.forEach(L=>{if(L.file===a.dataset.f&&L.hasP)L.fm=(k==="gfon")});findHere();sv()}
  else if(k==="gtog"){P.ce=P.ce||{};P.ce[a.dataset.f]=!P.ce[a.dataset.f]}
  else if(k==="grm"){const f=a.dataset.f,n=P.layers.filter(L=>L.file===f).length;if(confirm("Remove "+f+".dxf and its "+n+" layers? Any forms on them are deleted too.")){P.layers.filter(L=>L.file===f).forEach(L=>{Object.keys(P.forms).forEach(q=>{if(q.startsWith(L.id+":"))delete P.forms[q]});if(P.fl===L.id)P.fl=null});P.layers=P.layers.filter(L=>L.file!==f);sel=null;pop=false;tl=null;findHere();sv()}}
  else if(k==="layrm"){if(confirm("Remove layer \""+P.layers[i].name+"\"?")){const L=P.layers[i];Object.keys(P.forms).forEach(q=>{if(q.startsWith(L.id+":"))delete P.forms[q]});P.layers.splice(i,1);if(P.fl===L.id)P.fl=null;sel=null;pop=false;tl=null;findHere();sv()}}
